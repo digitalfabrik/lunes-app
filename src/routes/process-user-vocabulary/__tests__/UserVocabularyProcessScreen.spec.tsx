@@ -182,7 +182,8 @@ describe('UserVocabularyProcessScreen', () => {
     it('should delete a photo', async () => {
       jest.spyOn(ReactNativeFS, 'unlink')
 
-      const { getByText, getAllByTestId, queryAllByTestId } = render(
+      const { getByText, getAllByTestId, queryAllByTestId } = renderWithStorageCache(
+        storageCache,
         <UserVocabularyProcessScreen navigation={navigation} route={getRoute(itemToEdit)} />,
       )
 
@@ -196,11 +197,11 @@ describe('UserVocabularyProcessScreen', () => {
       const saveButton = getByText(getLabels().userVocabulary.creation.saveButton)
       fireEvent.press(saveButton)
 
-      await waitFor(() => {
-        expect(queryAllByTestId('delete-on-thumbnail')).toHaveLength(0)
-      })
+      await waitFor(() => expect(navigation.navigate).toHaveBeenCalledWith('UserVocabularyList'))
 
-      expect(ReactNativeFS.unlink).toHaveBeenCalled()
+      expect(queryAllByTestId('delete-on-thumbnail')).toHaveLength(0)
+      expect(ReactNativeFS.unlink).toHaveBeenCalledWith(itemToEdit.images[0])
+      expect(storageCache.getItem('userVocabulary')).toEqual([{ ...itemToEdit, images: [itemToEdit.images[1]] }])
     })
   })
 })
