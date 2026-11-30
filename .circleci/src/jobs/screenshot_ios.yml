@@ -5,7 +5,8 @@ resource_class: m4pro.medium
 environment:
   FASTLANE_SKIP_UPDATE_CHECK: true
   TOTAL_CPUS: 6
-  IPHONE_SIMULATOR: iPhone 17 Pro Max
+  IOS_MAJOR_VERSION: 27
+  IPHONE_SIMULATOR: iPhone 18 Pro Max
   IPAD_SIMULATOR: iPad Pro 13-inch (M5)
 shell: /bin/bash --login -o pipefail
 steps:
@@ -16,13 +17,12 @@ steps:
   - restore_cocoa_pods_cache
   - install_maestro
   - run:
-      name: Boot iPhone simulator
+      name: Boot iPhone simulator and build release app
       command: |
-        xcrun simctl boot "$IPHONE_SIMULATOR" || true
-        xcrun simctl bootstatus "$IPHONE_SIMULATOR" -b
-  - run:
-      name: Build and install release app on iPhone simulator
-      command: yarn ios:production --simulator "$IPHONE_SIMULATOR"
+        udid=$(tools/simulator-udid "$IPHONE_SIMULATOR" "$IOS_MAJOR_VERSION")
+        xcrun simctl boot "$udid" || true
+        xcrun simctl bootstatus "$udid" -b
+        yarn ios:production --udid "$udid"
   - run:
       name: Capture iPhone screenshots
       command: yarn screenshots:ios
@@ -30,14 +30,13 @@ steps:
       directory: ios/fastlane/screenshots/de-DE
       pattern: iphone_*.png
   - run:
-      name: Boot iPad simulator
+      name: Boot iPad simulator and build release app
       command: |
         xcrun simctl shutdown all
-        xcrun simctl boot "$IPAD_SIMULATOR" || true
-        xcrun simctl bootstatus "$IPAD_SIMULATOR" -b
-  - run:
-      name: Build and install release app on iPad simulator
-      command: yarn ios:production --simulator "$IPAD_SIMULATOR"
+        udid=$(tools/simulator-udid "$IPAD_SIMULATOR" "$IOS_MAJOR_VERSION")
+        xcrun simctl boot "$udid" || true
+        xcrun simctl bootstatus "$udid" -b
+        yarn ios:production --udid "$udid"
   - run:
       name: Capture iPad screenshots
       command: yarn screenshots:ios
