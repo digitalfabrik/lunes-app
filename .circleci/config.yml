@@ -319,7 +319,7 @@ jobs:
             FL_OUTPUT_DIR: output
             TOTAL_CPUS: 6
         macos:
-            xcode: 26.6
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -515,7 +515,7 @@ jobs:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
         macos:
-            xcode: 26.6
+            xcode: 27.2
         shell: /bin/bash --login -o pipefail
         steps:
             - checkout
@@ -693,7 +693,7 @@ jobs:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
         macos:
-            xcode: 26.6
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -771,11 +771,12 @@ jobs:
     screenshot_ios:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
+            IOS_MAJOR_VERSION: 27
             IPAD_SIMULATOR: iPad Pro 13-inch (M5)
-            IPHONE_SIMULATOR: iPhone 17 Pro Max
+            IPHONE_SIMULATOR: iPhone 18 Pro Max
             TOTAL_CPUS: 6
         macos:
-            xcode: 26.6
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -787,12 +788,11 @@ jobs:
             - install_maestro
             - run:
                 command: |
-                    xcrun simctl boot "$IPHONE_SIMULATOR" || true
-                    xcrun simctl bootstatus "$IPHONE_SIMULATOR" -b
-                name: Boot iPhone simulator
-            - run:
-                command: yarn ios:production --simulator "$IPHONE_SIMULATOR"
-                name: Build and install release app on iPhone simulator
+                    udid=$(tools/simulator-udid "$IPHONE_SIMULATOR" "$IOS_MAJOR_VERSION")
+                    xcrun simctl boot "$udid" || true
+                    xcrun simctl bootstatus "$udid" -b
+                    yarn ios:production --udid "$udid"
+                name: Boot iPhone simulator and build release app
             - run:
                 command: yarn screenshots:ios
                 name: Capture iPhone screenshots
@@ -802,12 +802,11 @@ jobs:
             - run:
                 command: |
                     xcrun simctl shutdown all
-                    xcrun simctl boot "$IPAD_SIMULATOR" || true
-                    xcrun simctl bootstatus "$IPAD_SIMULATOR" -b
-                name: Boot iPad simulator
-            - run:
-                command: yarn ios:production --simulator "$IPAD_SIMULATOR"
-                name: Build and install release app on iPad simulator
+                    udid=$(tools/simulator-udid "$IPAD_SIMULATOR" "$IOS_MAJOR_VERSION")
+                    xcrun simctl boot "$udid" || true
+                    xcrun simctl bootstatus "$udid" -b
+                    yarn ios:production --udid "$udid"
+                name: Boot iPad simulator and build release app
             - run:
                 command: yarn screenshots:ios
                 name: Capture iPad screenshots
