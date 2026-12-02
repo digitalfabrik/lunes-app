@@ -9,7 +9,6 @@ import HomeScreen from '../routes/home/HomeScreen'
 import ManageSelectionsScreen from '../routes/manage-selections/ManageSelectionsScreen'
 import GdprExportScreen from '../routes/settings/GdprExportScreen'
 import SettingsScreen from '../routes/settings/SettingsScreen'
-import SponsorsScreen from '../routes/sponsors/SponsorsScreen'
 import TrainingExerciseSelectionScreen from '../routes/training/TrainingExerciseSelectionScreen'
 import { getLabels } from '../services/helpers'
 import { RoutesParams } from './NavigationTypes'
@@ -48,11 +47,6 @@ const HomeStackNavigator = (): ReactElement | null => {
       <Stack.Screen
         name='Imprint'
         component={ImprintScreen}
-        options={({ navigation }) => options(overview, navigation)}
-      />
-      <Stack.Screen
-        name='Sponsors'
-        component={SponsorsScreen}
         options={({ navigation }) => options(overview, navigation)}
       />
       <Stack.Screen

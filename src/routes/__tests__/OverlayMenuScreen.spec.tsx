@@ -24,7 +24,6 @@ describe('OverlayMenu', () => {
 
   it.each([
     { menuItem: getLabels().general.header.settings, route: 'Settings' },
-    { menuItem: getLabels().general.header.sponsors, route: 'Sponsors' },
     { menuItem: getLabels().general.header.impressum, route: 'Imprint' },
   ])('should navigate to $route', ({ menuItem, route }) => {
     const { getByText } = renderWithTheme(
