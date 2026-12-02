@@ -72,6 +72,7 @@ const findCurrentTokenOfJob = (jobId: number, jobIdsOfContentAreas: JobIdsOfCont
   return contentAreasWithJob.length === 1 ? contentAreasWithJob[0]?.token : undefined
 }
 
+// TODO: Remove in Q3 2027 or later (#1594)
 export const reattachSelectedJobsToContentAreas = async (storageCache: StorageCache): Promise<void> => {
   const contentAreas = storageCache.getItem('contentAreas')
   const hasUnknownToken = (job: SelectedJob): boolean =>
