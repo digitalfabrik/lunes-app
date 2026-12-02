@@ -3,14 +3,14 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "lunes-app",
- "documentNamespace": "https://anchore.com/syft/dir/lunes-app-88820547-137f-4d6f-a3d2-460674299d39",
+ "documentNamespace": "https://anchore.com/syft/dir/lunes-app-993bd9d0-6f83-449e-96b6-760decda1234",
  "creationInfo": {
   "licenseListVersion": "3.29",
   "creators": [
    "Organization: Anchore, Inc",
    "Tool: syft-1.57.2"
   ],
-  "created": "2026-11-30T15:01:21Z"
+  "created": "2026-12-02T12:32:31Z"
  },
  "packages": [
   {
@@ -4061,55 +4061,6 @@
      "referenceCategory": "PACKAGE-MANAGER",
      "referenceType": "purl",
      "referenceLocator": "pkg:npm/%40jest/fake-timers@29.7.0"
-    }
-   ]
-  },
-  {
-   "name": "@jest/get-type",
-   "SPDXID": "SPDXRef-Package-npm--jest-get-type-e984014b07275330",
-   "versionInfo": "30.1.0",
-   "supplier": "NOASSERTION",
-   "downloadLocation": "NOASSERTION",
-   "filesAnalyzed": false,
-   "sourceInfo": "acquired package info from installed node module manifest file: /yarn.lock",
-   "licenseConcluded": "NOASSERTION",
-   "licenseDeclared": "NOASSERTION",
-   "copyrightText": "NOASSERTION",
-   "externalRefs": [
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get-type:\\@jest\\/get-type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get-type:\\@jest\\/get_type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get_type:\\@jest\\/get-type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get_type:\\@jest\\/get_type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get:\\@jest\\/get-type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:\\@jest\\/get:\\@jest\\/get_type:30.1.0:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "PACKAGE-MANAGER",
-     "referenceType": "purl",
-     "referenceLocator": "pkg:npm/%40jest/get-type@30.1.0"
     }
    ]
   },
@@ -43462,30 +43413,6 @@
    ]
   },
   {
-   "name": "minimist",
-   "SPDXID": "SPDXRef-Package-npm-minimist-44481fc24393c74a",
-   "versionInfo": "1.2.8",
-   "supplier": "NOASSERTION",
-   "downloadLocation": "NOASSERTION",
-   "filesAnalyzed": false,
-   "sourceInfo": "acquired package info from installed node module manifest file: /yarn.lock",
-   "licenseConcluded": "NOASSERTION",
-   "licenseDeclared": "NOASSERTION",
-   "copyrightText": "NOASSERTION",
-   "externalRefs": [
-    {
-     "referenceCategory": "SECURITY",
-     "referenceType": "cpe23Type",
-     "referenceLocator": "cpe:2.3:a:minimist:minimist:1.2.8:*:*:*:*:*:*:*"
-    },
-    {
-     "referenceCategory": "PACKAGE-MANAGER",
-     "referenceType": "purl",
-     "referenceLocator": "pkg:npm/minimist@1.2.8"
-    }
-   ]
-  },
-  {
    "name": "minipass",
    "SPDXID": "SPDXRef-Package-npm-minipass-5954d0ba191618c1",
    "versionInfo": "3.3.6",
@@ -59582,7 +59509,7 @@
   {
    "name": "lunes-app",
    "SPDXID": "SPDXRef-DocumentRoot-Directory-lunes-app",
-   "versionInfo": "2026.11.4",
+   "versionInfo": "2026.12.0",
    "supplier": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
    "filesAnalyzed": true,
@@ -62124,11 +62051,6 @@
   {
    "spdxElementId": "SPDXRef-Package-npm-node-gyp-43f84ce9e1e7fca8",
    "relatedSpdxElement": "SPDXRef-Package-npm-fsevents-6d8683966098d933",
-   "relationshipType": "DEPENDENCY_OF"
-  },
-  {
-   "spdxElementId": "SPDXRef-Package-npm-minimist-44481fc24393c74a",
-   "relatedSpdxElement": "SPDXRef-Package-npm-json5-00d2113c22a98ac3",
    "relationshipType": "DEPENDENCY_OF"
   },
   {
@@ -69027,12 +68949,6 @@
    "comment": "evident-by: indicates the package's existence is evident by the given file"
   },
   {
-   "spdxElementId": "SPDXRef-Package-npm-minimist-44481fc24393c74a",
-   "relatedSpdxElement": "SPDXRef-File-yarn.lock-dcee26e98fae7b36",
-   "relationshipType": "OTHER",
-   "comment": "evident-by: indicates the package's existence is evident by the given file"
-  },
-  {
    "spdxElementId": "SPDXRef-Package-npm-react-native-tts-444a49e7c296be7e",
    "relatedSpdxElement": "SPDXRef-File-yarn.lock-dcee26e98fae7b36",
    "relationshipType": "OTHER",
@@ -73257,12 +73173,6 @@
    "comment": "evident-by: indicates the package's existence is evident by the given file"
   },
   {
-   "spdxElementId": "SPDXRef-Package-npm--jest-get-type-e984014b07275330",
-   "relatedSpdxElement": "SPDXRef-File-yarn.lock-dcee26e98fae7b36",
-   "relationshipType": "OTHER",
-   "comment": "evident-by: indicates the package's existence is evident by the given file"
-  },
-  {
    "spdxElementId": "SPDXRef-Package-npm-mime-types-e99873a0a3d4a106",
    "relatedSpdxElement": "SPDXRef-File-yarn.lock-dcee26e98fae7b36",
    "relationshipType": "OTHER",
@@ -74199,11 +74109,6 @@
   {
    "spdxElementId": "SPDXRef-DocumentRoot-Directory-lunes-app",
    "relatedSpdxElement": "SPDXRef-Package-npm--jest-fake-timers-4b38be67da2f1db5",
-   "relationshipType": "CONTAINS"
-  },
-  {
-   "spdxElementId": "SPDXRef-DocumentRoot-Directory-lunes-app",
-   "relatedSpdxElement": "SPDXRef-Package-npm--jest-get-type-e984014b07275330",
    "relationshipType": "CONTAINS"
   },
   {
@@ -77844,11 +77749,6 @@
   {
    "spdxElementId": "SPDXRef-DocumentRoot-Directory-lunes-app",
    "relatedSpdxElement": "SPDXRef-Package-npm-minimatch-0a9a9a82068f4722",
-   "relationshipType": "CONTAINS"
-  },
-  {
-   "spdxElementId": "SPDXRef-DocumentRoot-Directory-lunes-app",
-   "relatedSpdxElement": "SPDXRef-Package-npm-minimist-44481fc24393c74a",
    "relationshipType": "CONTAINS"
   },
   {
