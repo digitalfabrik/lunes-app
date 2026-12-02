@@ -44,8 +44,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     )
   }
 
-  // Linking.getInitialURL reads the launch options, which the scene lifecycle no longer fills.
-  // React Native expects the activity type and the hard-coded activity key for universal links.
   private func launchOptions(
     from connectionOptions: UIScene.ConnectionOptions
   ) -> [UIApplication.LaunchOptionsKey: Any] {
