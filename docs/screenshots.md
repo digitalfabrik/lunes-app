@@ -39,15 +39,18 @@ Then to take the screenshots:
 ### iOS
 
 The App Store requires screenshots for the 6.9" iPhone display and, because the app runs on iPad, the 13" iPad display.
-They are taken on an iPhone 17 Pro Max (1320 x 2868 pixels) and an iPad Pro 13-inch (M5) (2064 x 2752 pixels) simulator.
+They are taken on an iPhone 18 Pro Max (1320 x 2868 pixels) and an iPad Pro 13-inch (M5) (2064 x 2752 pixels) simulator.
 Both sets are stored in `ios/fastlane/screenshots/de-DE/`, prefixed with `iphone_` and `ipad_`.
 The App Store sorts them into device sets by resolution, so they have to stay in this one folder.
 
+The same device name exists for every installed iOS version, so the simulator is selected by its UDID.
 To take the screenshots, repeat the following for the iPhone and the iPad simulator:
 
-1. Shut down all simulators with `xcrun simctl shutdown all`, then start the one you need; the script fails unless exactly one is booted
-2. Build the app with `yarn ios:production --simulator "<simulator name>"`
-3. Take the screenshots with `yarn screenshots:ios`, which names them after the booted simulator
+1. Look up the UDID of the simulator for iOS 27 with `tools/simulator-udid "<simulator name>" 27`
+2. Shut down all simulators with `xcrun simctl shutdown all`, because the screenshot script in step 5 fails unless exactly one simulator is booted
+3. Boot the simulator with `xcrun simctl boot <UDID>`
+4. Build the app with `yarn ios:production --udid <UDID>`
+5. Take the screenshots with `yarn screenshots:ios`, which names them after the booted simulator
 
 ## In CI
 

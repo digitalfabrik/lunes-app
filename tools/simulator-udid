@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+require 'json'
+
+abort('Usage: tools/simulator-udid <device name> <iOS major version>') unless ARGV.length == 2
+device_name, ios_major_version = ARGV
+
+simulators_json = `xcrun simctl list devices available --json`
+abort('Could not list the simulators with xcrun simctl') unless $?.success?
+
+simulators_by_runtime = JSON.parse(simulators_json)['devices']
+ios_runtimes = simulators_by_runtime.keys.select { |runtime| runtime.include?("SimRuntime.iOS-#{ios_major_version}-") }
+ios_simulators = simulators_by_runtime.values_at(*ios_runtimes).flatten
+matching_udids = ios_simulators.select { |simulator| simulator['name'] == device_name }.map { |simulator| simulator['udid'] }
+
+unless matching_udids.one?
+  abort("Expected exactly one \"#{device_name}\" simulator on iOS #{ios_major_version}, found #{matching_udids.length}")
+end
+
+puts matching_udids.first
