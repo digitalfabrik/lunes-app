@@ -205,7 +205,6 @@
       "impressum": "Impressum",
       "privacyPolicy": "Datenschutz",
       "manageJobs": "Lernbereiche verwalten",
-      "sponsors": "Unterstützer*innen von Lunes",
       "settings": "Einstellungen",
       "wordFeedback": "Feedback geben",
       "menu": "Menü",
@@ -367,10 +366,6 @@
     "confirmDeletion": "Löschen",
     "cancel": "Abbrechen",
     "save": "Notiz speichern"
-  },
-  "sponsors": {
-    "sponsors": "Unterstützer*innen",
-    "sponsorsExplanation": "Unsere Unterstützer*innen helfen uns mit Vokabel- oder Bildspenden, Inhaltsüberprüfung und/oder finanzieller Hilfe"
   },
   "userVocabulary": {
     "collection": "Sammlung",
