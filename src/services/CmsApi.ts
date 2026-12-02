@@ -6,7 +6,6 @@ import { isHexColor } from '../constants/theme/contrast'
 import ContentArea, { ContentAreaBranding, ContentAreaHint, ContentAreaInfo, WithToken } from '../models/ContentArea'
 import Feedback, { FeedbackTarget } from '../models/Feedback'
 import { JobId, StandardJob, StandardJobId } from '../models/Job'
-import Sponsor from '../models/Sponsor'
 import { StandardUnit, StandardUnitId } from '../models/Unit'
 import { StandardVocabularyItem, VocabularyItemTypes } from '../models/VocabularyItem'
 import { AnalyticsEvent, AnalyticsPayload } from './AnalyticsService'
@@ -20,7 +19,6 @@ const Endpoints = {
   jobs: 'jobs',
   job: (id: StandardJobId) => `jobs/${id.id}`,
   unitsOfJob: (id: StandardJobId) => `jobs/${id.id}/units`,
-  sponsors: 'sponsors',
   words: 'words',
   wordsOfUnit: (unitId: StandardUnitId) => `units/${unitId.id}/words`,
   wordsOfJob: (jobId: StandardJobId) => `jobs/${jobId.id}/words`,
@@ -203,24 +201,6 @@ export const getUnitsOfJob = async ({ id, token }: WithToken<JobId>): Promise<St
   }
   const response = await getFromEndpoint<UnitResponse[]>(Endpoints.unitsOfJob(id), token)
   return response.map(unit => transformUnitResponse(unit, token))
-}
-
-type SponsorResponse = {
-  id: number
-  name: string
-  url: string
-  logo: string | null
-}
-
-const transformSponsorResponse = ({ name, url, logo }: SponsorResponse): Sponsor => ({
-  name,
-  url: url || null,
-  logo,
-})
-
-export const getSponsors = async (): Promise<Sponsor[]> => {
-  const response = await getFromEndpoint<SponsorResponse[]>(Endpoints.sponsors)
-  return response.map(transformSponsorResponse)
 }
 
 type CMSArticle = 'keiner' | 'der' | 'die' | 'das' | 'die (Plural)'
