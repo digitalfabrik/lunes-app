@@ -12,6 +12,7 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		16E3945C9A824F49502186D9 /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
 		1FB43BD82F2773F700874893 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB43BD72F2773F700874893 /* AppDelegate.swift */; };
+		1FB43BE22F2773F700874893 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB43BE12F2773F700874893 /* SceneDelegate.swift */; };
 		24D7D730211F40CF8E3B1217 /* SourceSansPro-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA094344FD844F3088B28CD5 /* SourceSansPro-Italic.ttf */; };
 		2A4A25CCB193803CD4D3EC3E /* libPods-Lunes.a in Frameworks */ = {isa = PBXBuildFile; fileRef = AAF035FFF3F106C2CC2BB99D /* libPods-Lunes.a */; };
 		33D4D410B3E64F4DB1368910 /* SourceSansPro-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B3E5FD9A1E84C23A7FB5C96 /* SourceSansPro-Bold.ttf */; };
@@ -55,6 +56,7 @@
 		1FB43BD72F2773F700874893 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		1FB43BD92F2773F900874893 /* Lunes-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Lunes-Bridging-Header.h"; sourceTree = "<group>"; };
 		1FB43BDA2F2773FA00874893 /* Lunes.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Lunes.entitlements; sourceTree = "<group>"; };
+		1FB43BE12F2773F700874893 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		1FB5098C2F27783700F0B3EF /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		2278F345EAE14CE7B1CEED6D /* rubicon-icon-font.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "rubicon-icon-font.ttf"; path = "../node_modules/native-base/Fonts/rubicon-icon-font.ttf"; sourceTree = "<group>"; };
 		295BDA40656E416BB251A914 /* FontAwesome5_Brands.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Brands.ttf; path = "../node_modules/native-base/Fonts/FontAwesome5_Brands.ttf"; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 			children = (
 				1FB5098C2F27783700F0B3EF /* AppDelegate.h */,
 				1FB43BD72F2773F700874893 /* AppDelegate.swift */,
+				1FB43BE12F2773F700874893 /* SceneDelegate.swift */,
 				A2FD8236265506B300572C26 /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				A2FD8238265506C400572C26 /* LaunchScreen.storyboard */,
@@ -515,6 +518,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1FB43BD82F2773F700874893 /* AppDelegate.swift in Sources */,
+				1FB43BE22F2773F700874893 /* SceneDelegate.swift in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

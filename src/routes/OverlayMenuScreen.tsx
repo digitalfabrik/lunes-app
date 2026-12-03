@@ -69,11 +69,6 @@ const OverlayMenu = ({ navigation }: OverlayProps): ReactElement => {
         </Icon>
         <OverlayMenuItem
           isSubItem
-          title={getLabels().general.header.sponsors}
-          onPress={() => navigation.popTo('BottomTabNavigator', { screen: 'HomeTab', params: { screen: 'Sponsors' } })}
-        />
-        <OverlayMenuItem
-          isSubItem
           title={getLabels().general.header.activationCodeEntry}
           // Replacing closes the menu, so it doesn't reappear when going back after redeeming a code
           onPress={() => navigation.replace('ActivationCodeEntry')}

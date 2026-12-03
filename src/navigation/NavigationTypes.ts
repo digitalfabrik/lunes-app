@@ -47,7 +47,6 @@ export type BottomTabParams = {
 
 export type HomeTabParams = {
   Home: undefined
-  Sponsors: undefined
   Settings: undefined
   Imprint: undefined
 }
@@ -85,7 +84,6 @@ export type RoutesParams = {
   Settings: undefined
   GdprExport: undefined
   OverlayMenu: undefined
-  Sponsors: undefined
   Favorites: undefined
   Dictionary: undefined
   Repetition: undefined
