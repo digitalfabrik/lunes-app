@@ -2,5 +2,4 @@ issue_key: 1615
 show_in_stores: true
 platforms:
   - android
-  - ios
 de: Die Tastatur wird nach dem Absenden eines Aktivierungscodes jetzt geschlossen.
