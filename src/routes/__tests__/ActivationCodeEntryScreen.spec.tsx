@@ -1,6 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react-native'
 import { mocked } from 'jest-mock'
 import React from 'react'
+import { Keyboard } from 'react-native'
 
 import { InvalidContentAreaCodeError } from '../../constants/endpoints'
 import { redeemContentAreaCode } from '../../services/ContentAreaService'
@@ -101,5 +102,15 @@ describe('ActivationCodeEntryScreen', () => {
     const input = getByPlaceholderText(getLabels().activationCodeEntry.placeholder)
     expect(input.props.autoCorrect).toBe(false)
     expect(input.props.keyboardType).not.toBe('number-pad')
+  })
+
+  it('should dismiss the keyboard when the code is submitted', async () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss')
+    const { getByPlaceholderText, getByTestId } = renderScreen()
+
+    enterCode(getByPlaceholderText, 'TELC20')
+    fireEvent.press(getByTestId('activation-code-entry-add-button'))
+
+    await waitFor(() => expect(dismissSpy).toHaveBeenCalled())
   })
 })

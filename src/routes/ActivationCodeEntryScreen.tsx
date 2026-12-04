@@ -1,5 +1,6 @@
 import { StackNavigationProp } from '@react-navigation/stack'
 import React, { ReactElement, useState } from 'react'
+import { Keyboard } from 'react-native'
 import styled from 'styled-components/native'
 
 import Button from '../components/Button'
@@ -41,6 +42,7 @@ const ActivationCodeEntryScreen = ({ navigation }: ActivationCodeEntryScreenProp
     if (code.length === 0) {
       return
     }
+    Keyboard.dismiss()
     await redeem(code)
   }
 
