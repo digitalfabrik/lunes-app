@@ -18,7 +18,6 @@ import {
   isArticlePlural,
   MAX_TRAINING_REPETITIONS,
   NUMBER_OF_MAX_RETRIES,
-  SIMPLE_RESULTS,
   SimpleResult,
   TrainingExerciseKeys,
 } from '../../constants/data'
@@ -41,7 +40,7 @@ import { hyphenated } from '../../services/hyphenation'
 import { reportError } from '../../services/sentry'
 import ImageGrid, { ImageGridItem, ImageGridItemState } from './components/ImageGrid'
 import TrainingExerciseContainer from './components/TrainingExerciseContainer'
-import { getCheatResult, getNextExerciseIndex } from './shared/exerciseHelpers'
+import { getCheatCorrectAnswersCount, getNextExerciseIndex } from './shared/exerciseHelpers'
 
 type State = {
   vocabularyItems: VocabularyItem[]
@@ -131,21 +130,19 @@ export const stateReducer = (state: State, action: Action): State => {
     }
     case 'skip': {
       const reorderedVocabularyItems = moveToEnd(state.vocabularyItems, state.currentVocabularyItemIndex)
-
       const nextState: State = {
         ...state,
         vocabularyItems: reorderedVocabularyItems,
         answer: null,
         incorrectAttemptsForCurrentWord: 0,
       }
-
       return initializeChoices(nextState)
     }
     case 'cheatAll':
       return {
         ...state,
         completed: true,
-        correctAnswersCount: getCheatResult(action.result, state.vocabularyItems.length),
+        correctAnswersCount: getCheatCorrectAnswersCount(action.result, state.vocabularyItems.length),
       }
   }
 }

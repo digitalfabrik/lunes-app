@@ -1,13 +1,13 @@
 import { SIMPLE_RESULTS } from '../../../../constants/data'
-import { getCheatResult, getNextExerciseIndex } from '../exerciseHelpers'
+import { getCheatCorrectAnswersCount, getNextExerciseIndex } from '../exerciseHelpers'
 
-describe('getCheatResult', () => {
+describe('getCheatCorrectAnswersCount', () => {
   it('returns the total number of items when cheating to succeed', () => {
-    expect(getCheatResult(SIMPLE_RESULTS.correct, 5)).toBe(5)
+    expect(getCheatCorrectAnswersCount(SIMPLE_RESULTS.correct, 5)).toBe(5)
   })
 
   it('returns zero when cheating to fail', () => {
-    expect(getCheatResult(SIMPLE_RESULTS.incorrect, 5)).toBe(0)
+    expect(getCheatCorrectAnswersCount(SIMPLE_RESULTS.incorrect, 5)).toBe(0)
   })
 })
 

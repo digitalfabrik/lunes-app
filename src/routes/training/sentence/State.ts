@@ -1,7 +1,7 @@
 import { MAX_TRAINING_REPETITIONS, SimpleResult } from '../../../constants/data'
 import { VocabularyItemId } from '../../../models/VocabularyItem'
 import { getAtIndex, moveToEnd, shuffleArray, shuffleIndexes } from '../../../services/helpers'
-import { getCheatResult, getNextExerciseIndex } from '../shared/exerciseHelpers'
+import { getCheatCorrectAnswersCount, getNextExerciseIndex } from '../shared/exerciseHelpers'
 
 export type Sentence = {
   // The id of the vocabulary item this example sentence belongs to
@@ -107,9 +107,7 @@ export const stateReducer = (state: State, action: Action): State => {
     }
     case 'skip': {
       const reorderedSentences = moveToEnd(state.sentences, state.currentSentenceIndex)
-
       const currentSentence = getAtIndex(reorderedSentences, state.currentSentenceIndex)
-
       return {
         ...state,
         sentences: reorderedSentences,
@@ -122,7 +120,7 @@ export const stateReducer = (state: State, action: Action): State => {
       return {
         ...state,
         allSentencesFinished: true,
-        correctAnswersCount: getCheatResult(action.result, state.sentences.length),
+        correctAnswersCount: getCheatCorrectAnswersCount(action.result, state.sentences.length),
       }
   }
 }

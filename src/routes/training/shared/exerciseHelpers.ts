@@ -1,6 +1,6 @@
 import { SIMPLE_RESULTS, SimpleResult } from '../../../constants/data'
 
-export const getCheatResult = (result: SimpleResult, totalItems: number): number =>
+export const getCheatCorrectAnswersCount = (result: SimpleResult, totalItems: number): number =>
   result === SIMPLE_RESULTS.correct ? totalItems : 0
 
 export const getNextExerciseIndex = (

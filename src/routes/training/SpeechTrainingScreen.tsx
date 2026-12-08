@@ -48,7 +48,7 @@ import { reportError } from '../../services/sentry'
 import RecordingButton from './components/RecordingButton'
 import TrainingExerciseContainer from './components/TrainingExerciseContainer'
 import { evaluateSpeechMatch, SpeechFeedbackReason, SpeechMatch } from './services/SpeechMatchingService'
-import { getCheatResult, getNextExerciseIndex } from './shared/exerciseHelpers'
+import { getCheatCorrectAnswersCount, getNextExerciseIndex } from './shared/exerciseHelpers'
 
 const SPEECH_PERMISSIONS =
   Platform.OS === 'ios'
@@ -180,7 +180,6 @@ const stateReducer = (state: State, action: Action): State => {
     }
     case 'skip': {
       const reorderedVocabularyItems = moveToEnd(state.vocabularyItems, state.currentVocabularyItemIndex)
-
       return {
         ...state,
         vocabularyItems: reorderedVocabularyItems,
@@ -189,21 +188,14 @@ const stateReducer = (state: State, action: Action): State => {
         incorrectAttemptsForCurrentWord: 0,
       }
     }
-    case 'cheatAll': {
-      const correctAnswersCount = getCheatResult(action.result, state.vocabularyItems.length)
-
+    case 'cheatAll':
       return {
         ...state,
         completed: true,
-        correctAnswersCount,
+        correctAnswersCount: getCheatCorrectAnswersCount(action.result, state.vocabularyItems.length),
       }
-    }
     case 'appBecameActive':
-      return {
-        ...state,
-        isRecognitionUnavailable: false,
-        isLanguageUnavailable: false,
-      }
+      return { ...state, isRecognitionUnavailable: false, isLanguageUnavailable: false }
     default: {
       const exhaustiveCheck: never = action
       return exhaustiveCheck
