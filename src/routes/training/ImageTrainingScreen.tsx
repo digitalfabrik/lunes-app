@@ -18,7 +18,6 @@ import {
   isArticlePlural,
   MAX_TRAINING_REPETITIONS,
   NUMBER_OF_MAX_RETRIES,
-  SIMPLE_RESULTS,
   SimpleResult,
   TrainingExerciseKeys,
 } from '../../constants/data'
@@ -41,6 +40,7 @@ import { hyphenated } from '../../services/hyphenation'
 import { reportError } from '../../services/sentry'
 import ImageGrid, { ImageGridItem, ImageGridItemState } from './components/ImageGrid'
 import TrainingExerciseContainer from './components/TrainingExerciseContainer'
+import { getCheatCorrectAnswersCount, getNextExerciseIndex } from './shared/exerciseHelpers'
 
 type State = {
   vocabularyItems: VocabularyItem[]
@@ -112,8 +112,10 @@ export const stateReducer = (state: State, action: Action): State => {
       }
     }
     case 'nextWord': {
-      const completed = state.currentVocabularyItemIndex + 1 >= state.vocabularyItems.length
-      const nextIndex = completed ? state.currentVocabularyItemIndex : state.currentVocabularyItemIndex + 1
+      const { nextIndex, completed } = getNextExerciseIndex(
+        state.currentVocabularyItemIndex,
+        state.vocabularyItems.length,
+      )
       let nextState: State = {
         ...state,
         currentVocabularyItemIndex: nextIndex,
@@ -136,13 +138,12 @@ export const stateReducer = (state: State, action: Action): State => {
       }
       return initializeChoices(nextState)
     }
-    case 'cheatAll': {
+    case 'cheatAll':
       return {
         ...state,
         completed: true,
-        correctAnswersCount: action.result === SIMPLE_RESULTS.correct ? state.vocabularyItems.length : 0,
+        correctAnswersCount: getCheatCorrectAnswersCount(action.result, state.vocabularyItems.length),
       }
-    }
   }
 }
 
