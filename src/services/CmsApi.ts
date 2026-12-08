@@ -2,10 +2,10 @@ import { isAxiosError } from 'axios'
 
 import { Article, ARTICLES } from '../constants/data'
 import { InvalidContentAreaCodeError, NetworkError } from '../constants/endpoints'
-import ContentArea, { WithToken } from '../models/ContentArea'
+import { isHexColor } from '../constants/theme/contrast'
+import ContentArea, { ContentAreaBranding, ContentAreaHint, ContentAreaInfo, WithToken } from '../models/ContentArea'
 import Feedback, { FeedbackTarget } from '../models/Feedback'
 import { JobId, StandardJob, StandardJobId } from '../models/Job'
-import Sponsor from '../models/Sponsor'
 import { StandardUnit, StandardUnitId } from '../models/Unit'
 import { StandardVocabularyItem, VocabularyItemTypes } from '../models/VocabularyItem'
 import { AnalyticsEvent, AnalyticsPayload } from './AnalyticsService'
@@ -19,11 +19,11 @@ const Endpoints = {
   jobs: 'jobs',
   job: (id: StandardJobId) => `jobs/${id.id}`,
   unitsOfJob: (id: StandardJobId) => `jobs/${id.id}/units`,
-  sponsors: 'sponsors',
   words: 'words',
   wordsOfUnit: (unitId: StandardUnitId) => `units/${unitId.id}/words`,
   wordsOfJob: (jobId: StandardJobId) => `jobs/${jobId.id}/words`,
   registerArea: 'areas/register/',
+  areaInfo: 'areas/info/',
   analyticsEvent: 'analytics/events',
   analyticsExport: (installationId: string) => `analytics/export/${installationId}/`,
   analyticsDelete: (installationId: string) => `analytics/data/${installationId}/`,
@@ -81,14 +81,64 @@ type RegisterAreaRequest = {
   installation_id?: string
 }
 
+type AreaInfoRequest = {
+  code: string
+}
+
+type AreaResponse = {
+  id: number
+  name: string
+  logo?: string | null
+  secondary_logo?: string | null
+  primary_color?: string
+  learning_color?: string
+  training_color?: string
+  additional_information_title?: string
+  additional_information?: string
+  additional_information_url?: string
+  additional_information_url_label?: string
+}
+
 type RegisterAreaResponse = {
   token: string
-  area: {
-    id: number
-    name: string
-    primary_color: string
+  area: AreaResponse
+}
+
+type AreaInfoResponse = {
+  area: AreaResponse
+}
+
+const emptyToUndefined = (value: string | null | undefined): string | undefined =>
+  value === null || value === '' ? undefined : value
+
+const transformColor = (color: string | undefined): string | undefined =>
+  color !== undefined && isHexColor(color) ? color : undefined
+
+const transformAreaBranding = (area: AreaResponse): ContentAreaBranding => ({
+  logoUrl: emptyToUndefined(area.logo),
+  secondaryLogoUrl: emptyToUndefined(area.secondary_logo),
+  primaryColor: transformColor(area.primary_color),
+  learningColor: transformColor(area.learning_color),
+  trainingColor: transformColor(area.training_color),
+})
+
+const transformAreaHint = (area: AreaResponse): ContentAreaHint | undefined => {
+  const text = emptyToUndefined(area.additional_information?.trim())
+  if (text === undefined) {
+    return undefined
+  }
+  return {
+    title: emptyToUndefined(area.additional_information_title?.trim()),
+    text,
+    url: emptyToUndefined(area.additional_information_url),
+    urlLabel: emptyToUndefined(area.additional_information_url_label?.trim()),
   }
 }
+
+const transformAreaInfo = (area: AreaResponse): ContentAreaInfo => ({
+  branding: transformAreaBranding(area),
+  hint: transformAreaHint(area),
+})
 
 export const registerContentArea = async (code: string, installationId?: string): Promise<ContentArea> => {
   try {
@@ -101,7 +151,7 @@ export const registerContentArea = async (code: string, installationId?: string)
       token: data.token,
       name: data.area.name,
       code,
-      primaryColor: data.area.primary_color || undefined,
+      ...transformAreaInfo(data.area),
     }
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === HTTP_STATUS_CODE_BAD_REQUEST) {
@@ -109,6 +159,13 @@ export const registerContentArea = async (code: string, installationId?: string)
     }
     throw error
   }
+}
+
+export const getContentAreaInfo = async (code: string): Promise<ContentAreaInfo> => {
+  const { data } = await postToEndpoint<AreaInfoRequest, AreaInfoResponse>(Endpoints.areaInfo, {
+    code,
+  })
+  return transformAreaInfo(data.area)
 }
 
 export const getJob = async ({ id, token }: WithToken<JobId>): Promise<StandardJob> =>
@@ -144,24 +201,6 @@ export const getUnitsOfJob = async ({ id, token }: WithToken<JobId>): Promise<St
   }
   const response = await getFromEndpoint<UnitResponse[]>(Endpoints.unitsOfJob(id), token)
   return response.map(unit => transformUnitResponse(unit, token))
-}
-
-type SponsorResponse = {
-  id: number
-  name: string
-  url: string
-  logo: string | null
-}
-
-const transformSponsorResponse = ({ name, url, logo }: SponsorResponse): Sponsor => ({
-  name,
-  url: url || null,
-  logo,
-})
-
-export const getSponsors = async (): Promise<Sponsor[]> => {
-  const response = await getFromEndpoint<SponsorResponse[]>(Endpoints.sponsors)
-  return response.map(transformSponsorResponse)
 }
 
 type CMSArticle = 'keiner' | 'der' | 'die' | 'das' | 'die (Plural)'

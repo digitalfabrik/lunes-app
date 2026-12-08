@@ -12,6 +12,7 @@
   },
   "home": {
     "welcome": "Willkommen bei Lunes!",
+    "welcomeContentArea": "Willkommen im {}-Bereich",
     "haveFun": "Viel Spaß beim Lernen",
     "start": "Starten",
     "continue": "Fortsetzen",
@@ -29,6 +30,7 @@
     "startExercise": "Übung starten",
     "new": "Neu",
     "readyToPractice": "Bereit zum Üben",
+    "contentAreaHintLink": "Mehr erfahren",
     "emptyState": {
       "title": "Dein Lernstart wartet!",
       "subtitle": "Füge deinen Ausbildungsberuf hinzu und lerne genau die Wörter, die du wirklich brauchst."
@@ -203,7 +205,6 @@
       "impressum": "Impressum",
       "privacyPolicy": "Datenschutz",
       "manageJobs": "Lernbereiche verwalten",
-      "sponsors": "Unterstützer*innen von Lunes",
       "settings": "Einstellungen",
       "wordFeedback": "Feedback geben",
       "menu": "Menü",
@@ -365,10 +366,6 @@
     "confirmDeletion": "Löschen",
     "cancel": "Abbrechen",
     "save": "Notiz speichern"
-  },
-  "sponsors": {
-    "sponsors": "Unterstützer*innen",
-    "sponsorsExplanation": "Unsere Unterstützer*innen helfen uns mit Vokabel- oder Bildspenden, Inhaltsüberprüfung und/oder finanzieller Hilfe"
   },
   "userVocabulary": {
     "collection": "Sammlung",

@@ -221,16 +221,19 @@ commands:
                 paths:
                     - tools/.yarn/cache
     verify_screenshots:
-        description: Fails unless the full set of eight screenshots was produced in the given directory
+        description: Fails unless eight screenshots matching the pattern exist in the directory
         parameters:
             directory:
+                type: string
+            pattern:
+                default: '*.png'
                 type: string
         steps:
             - run:
                 command: |
-                    count=$(ls << parameters.directory >>/*.png 2>/dev/null | wc -l)
+                    count=$(ls << parameters.directory >>/<< parameters.pattern >> 2>/dev/null | wc -l || true)
                     if [ "$count" -ne 8 ]; then
-                      echo "Expected 8 screenshots in << parameters.directory >>, found $count."
+                      echo "Expected 8 screenshots matching << parameters.pattern >> in << parameters.directory >>, found $count."
                       exit 1
                     fi
                 name: Verify screenshots
@@ -316,7 +319,7 @@ jobs:
             FL_OUTPUT_DIR: output
             TOTAL_CPUS: 6
         macos:
-            xcode: 26.3.0
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -512,7 +515,7 @@ jobs:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
         macos:
-            xcode: 26.3.0
+            xcode: 27.2
         shell: /bin/bash --login -o pipefail
         steps:
             - checkout
@@ -690,7 +693,7 @@ jobs:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
         macos:
-            xcode: 26.3.0
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -702,6 +705,7 @@ jobs:
             - run:
                 command: bundle exec fastlane ios appstoreconnect_promote
                 name: '[FL] App Store Connect Promotion'
+                no_output_timeout: 30m
                 working_directory: ios
             - notify
     screenshot_android:
@@ -767,10 +771,12 @@ jobs:
     screenshot_ios:
         environment:
             FASTLANE_SKIP_UPDATE_CHECK: true
-            SIMULATOR_DEVICE: iPhone 17 Pro Max
+            IOS_MAJOR_VERSION: 27
+            IPAD_SIMULATOR: iPad Pro 13-inch (M5)
+            IPHONE_SIMULATOR: iPhone 18 Pro Max
             TOTAL_CPUS: 6
         macos:
-            xcode: 26.3.0
+            xcode: 27.2
         resource_class: m4pro.medium
         shell: /bin/bash --login -o pipefail
         steps:
@@ -782,17 +788,31 @@ jobs:
             - install_maestro
             - run:
                 command: |
-                    xcrun simctl boot "$SIMULATOR_DEVICE" || true
-                    xcrun simctl bootstatus "$SIMULATOR_DEVICE" -b
-                name: Boot simulator
-            - run:
-                command: yarn ios:production --simulator "$SIMULATOR_DEVICE"
-                name: Build and install release app on simulator
+                    udid=$(tools/simulator-udid "$IPHONE_SIMULATOR" "$IOS_MAJOR_VERSION")
+                    xcrun simctl boot "$udid" || true
+                    xcrun simctl bootstatus "$udid" -b
+                    yarn ios:production --udid "$udid"
+                name: Boot iPhone simulator and build release app
             - run:
                 command: yarn screenshots:ios
-                name: Capture screenshots
+                name: Capture iPhone screenshots
             - verify_screenshots:
                 directory: ios/fastlane/screenshots/de-DE
+                pattern: iphone_*.png
+            - run:
+                command: |
+                    xcrun simctl shutdown all
+                    udid=$(tools/simulator-udid "$IPAD_SIMULATOR" "$IOS_MAJOR_VERSION")
+                    xcrun simctl boot "$udid" || true
+                    xcrun simctl bootstatus "$udid" -b
+                    yarn ios:production --udid "$udid"
+                name: Boot iPad simulator and build release app
+            - run:
+                command: yarn screenshots:ios
+                name: Capture iPad screenshots
+            - verify_screenshots:
+                directory: ios/fastlane/screenshots/de-DE
+                pattern: ipad_*.png
             - persist_to_workspace:
                 paths:
                     - ios/fastlane/screenshots/de-DE/*.png

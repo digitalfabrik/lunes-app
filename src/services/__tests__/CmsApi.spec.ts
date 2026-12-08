@@ -2,12 +2,44 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { mocked } from 'jest-mock'
 
 import { InvalidContentAreaCodeError } from '../../constants/endpoints'
-import { getJob, getJobs, getUnitsOfJob, getWords, registerContentArea } from '../CmsApi'
+import { getContentAreaInfo, getJob, getJobs, getUnitsOfJob, getWords, registerContentArea } from '../CmsApi'
 import { getFromEndpoint, postToEndpoint } from '../axios'
 
 jest.mock('../axios')
 
 const token = 'telc_token'
+
+const areaResponse = {
+  id: 1,
+  name: 'telc gGmbH',
+  logo: 'https://lunes.example/media/logo.png',
+  secondary_logo: 'https://lunes.example/media/secondary.png',
+  primary_color: '#a01915',
+  learning_color: '#007dbe',
+  training_color: '#027b91',
+}
+
+const branding = {
+  logoUrl: 'https://lunes.example/media/logo.png',
+  secondaryLogoUrl: 'https://lunes.example/media/secondary.png',
+  primaryColor: '#a01915',
+  learningColor: '#007dbe',
+  trainingColor: '#027b91',
+}
+
+const hintResponse = {
+  additional_information_title: 'Passend zu Fach.Sprache von telc',
+  additional_information: 'Der Fachwortschatz passt zur telc Lehrwerksreihe Fach.Sprache.',
+  additional_information_url: 'https://www.telc.net/deutsch-fuer-fachkraefte/',
+  additional_information_url_label: 'Mehr über unsere Angebote für Fachkräfte',
+}
+
+const hint = {
+  title: 'Passend zu Fach.Sprache von telc',
+  text: 'Der Fachwortschatz passt zur telc Lehrwerksreihe Fach.Sprache.',
+  url: 'https://www.telc.net/deutsch-fuer-fachkraefte/',
+  urlLabel: 'Mehr über unsere Angebote für Fachkräfte',
+}
 
 const jobResponse = {
   id: 7,
@@ -123,7 +155,78 @@ describe('CmsApi', () => {
         code: 'band-1',
         installation_id: 'installation-1',
       })
-      expect(contentArea).toEqual({ id: 1, token: 'telc_token', name: 'telc gGmbH', code: 'band-1' })
+      expect(contentArea).toEqual({ id: 1, token: 'telc_token', name: 'telc gGmbH', code: 'band-1', branding: {} })
+    })
+
+    it('should return the branding of the area', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({ data: { token: 'telc_token', area: areaResponse } } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea).toEqual({ id: 1, token: 'telc_token', name: 'telc gGmbH', code: 'band-1', branding })
+    })
+
+    it('should leave out branding the CMS has not set', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: {
+          token: 'telc_token',
+          area: { ...areaResponse, logo: null, secondary_logo: null, primary_color: '', learning_color: '' },
+        },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.branding).toEqual({ trainingColor: '#027b91' })
+    })
+
+    it('should ignore a color that is not a hex color', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { token: 'telc_token', area: { ...areaResponse, primary_color: 'red', training_color: '#12345' } },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.branding?.primaryColor).toBeUndefined()
+      expect(contentArea.branding?.trainingColor).toBeUndefined()
+    })
+
+    it('should return the hint of the area', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { token: 'telc_token', area: { ...areaResponse, ...hintResponse } },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.hint).toEqual(hint)
+    })
+
+    it('should leave out the hint if the CMS has no text for it', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { token: 'telc_token', area: { ...areaResponse, ...hintResponse, additional_information: '  ' } },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.hint).toBeUndefined()
+    })
+
+    it('should leave out the optional parts of the hint the CMS has not set', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: {
+          token: 'telc_token',
+          area: {
+            ...areaResponse,
+            ...hintResponse,
+            additional_information_title: '',
+            additional_information_url: '',
+            additional_information_url_label: '',
+          },
+        },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.hint).toEqual({ text: hint.text })
     })
 
     it('should reject an unknown code as an invalid area code', async () => {
@@ -138,6 +241,17 @@ describe('CmsApi', () => {
       mocked(postToEndpoint).mockRejectedValueOnce(new Error('Network Error'))
 
       await expect(registerContentArea('band-1', 'installation-1')).rejects.toThrow('Network Error')
+    })
+  })
+
+  describe('getContentAreaInfo', () => {
+    it('should post only the code and return the branding and hint without a token', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({ data: { area: { ...areaResponse, ...hintResponse } } } as never)
+
+      const result = await getContentAreaInfo('band-1')
+
+      expect(postToEndpoint).toHaveBeenCalledWith('areas/info/', { code: 'band-1' })
+      expect(result).toEqual({ branding, hint })
     })
   })
 })
