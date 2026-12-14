@@ -39,8 +39,10 @@ const HomeScreen = ({ navigation }: HomeScreenProps): ReactElement => {
   const contentArea = useContentArea(selectedJobs?.[currentIndex]?.token)
   const areaTheme = getAreaTheme(contentArea)
   const hasLightHeaderText = areaTheme.colors.textOnHeader !== areaTheme.colors.black
-  const { welcome, welcomeContentArea } = getLabels().home
-  const welcomeHeading = contentArea ? welcomeContentArea.replace('{}', contentArea.name) : welcome
+  const { welcome, welcomeContentArea, haveFun } = getLabels().home
+  const defaultWelcomeHeading = contentArea ? welcomeContentArea.replace('{}', contentArea.name) : welcome
+  const welcomeHeading = contentArea?.welcome?.title ?? defaultWelcomeHeading
+  const welcomeSubHeading = contentArea?.welcome?.subtitle ?? haveFun
 
   const navigateToManageSelection = (): void => {
     navigation.navigate('ManageSelection')
@@ -71,7 +73,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps): ReactElement => {
           <View>
             <HomeScreenHeader navigation={navigation} contentArea={contentArea} />
             <WelcomeHeading>{welcomeHeading}</WelcomeHeading>
-            <WelcomeSubHeading>{getLabels().home.haveFun}</WelcomeSubHeading>
+            <WelcomeSubHeading>{welcomeSubHeading}</WelcomeSubHeading>
             <SelectedJobs
               currentIndex={currentIndex}
               setCurrentIndex={setCurrentIndex}
