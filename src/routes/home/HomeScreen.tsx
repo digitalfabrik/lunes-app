@@ -20,11 +20,11 @@ const Root = styled.ScrollView`
   background-color: ${props => props.theme.colors.background};
 `
 
-const WelcomeHeading = styled(Heading)`
+const WelcomeTitle = styled(Heading)`
   margin-top: ${props => props.theme.spacings.xxl};
   text-align: center;
 `
-const WelcomeSubHeading = styled(ContentSecondary)`
+const WelcomeSubtitle = styled(ContentSecondary)`
   margin-bottom: ${props => props.theme.spacings.sm};
   text-align: center;
 `
@@ -40,9 +40,9 @@ const HomeScreen = ({ navigation }: HomeScreenProps): ReactElement => {
   const areaTheme = getAreaTheme(contentArea)
   const hasLightHeaderText = areaTheme.colors.textOnHeader !== areaTheme.colors.black
   const { welcome, welcomeContentArea, haveFun } = getLabels().home
-  const defaultWelcomeHeading = contentArea ? welcomeContentArea.replace('{}', contentArea.name) : welcome
-  const welcomeHeading = contentArea?.welcome?.title ?? defaultWelcomeHeading
-  const welcomeSubHeading = contentArea?.welcome?.subtitle ?? haveFun
+  const defaultWelcomeTitle = contentArea ? welcomeContentArea.replace('{}', contentArea.name) : welcome
+  const welcomeTitle = contentArea?.welcome?.title ?? defaultWelcomeTitle
+  const welcomeSubtitle = contentArea?.welcome?.subtitle ?? haveFun
 
   const navigateToManageSelection = (): void => {
     navigation.navigate('ManageSelection')
@@ -72,8 +72,8 @@ const HomeScreen = ({ navigation }: HomeScreenProps): ReactElement => {
         <Root contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}>
           <View>
             <HomeScreenHeader navigation={navigation} contentArea={contentArea} />
-            <WelcomeHeading>{welcomeHeading}</WelcomeHeading>
-            <WelcomeSubHeading>{welcomeSubHeading}</WelcomeSubHeading>
+            <WelcomeTitle>{welcomeTitle}</WelcomeTitle>
+            <WelcomeSubtitle>{welcomeSubtitle}</WelcomeSubtitle>
             <SelectedJobs
               currentIndex={currentIndex}
               setCurrentIndex={setCurrentIndex}
