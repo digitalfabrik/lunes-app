@@ -39,6 +39,19 @@ describe('DictionaryScreen', () => {
     expect(getByText(vocabularyItems[3]!.word)).toBeDefined()
   })
 
+  it('should show a loading indicator while loading the words for the first time', () => {
+    mocked(useLoadAllWords).mockReturnValueOnce({ ...getReturnOf(null), loading: true })
+    const { getByTestId } = render(<DictionaryScreen navigation={navigation} />)
+    expect(getByTestId('loading')).toBeDefined()
+  })
+
+  it('should keep showing the words while refreshing them', () => {
+    mocked(useLoadAllWords).mockReturnValueOnce({ ...getReturnOf(vocabularyItems), loading: true })
+    const { getByText, queryByTestId } = render(<DictionaryScreen navigation={navigation} />)
+    expect(getByText(vocabularyItems[0]!.word)).toBeDefined()
+    expect(queryByTestId('loading')).toBeNull()
+  })
+
   it('should filter by word', () => {
     mocked(useLoadAllWords).mockReturnValue(getReturnOf(vocabularyItems))
     const { queryByText, getByPlaceholderText } = render(<DictionaryScreen navigation={navigation} />)

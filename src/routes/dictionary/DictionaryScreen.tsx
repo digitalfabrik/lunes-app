@@ -48,7 +48,7 @@ const DictionaryScreen = ({ navigation }: DictionaryScreenProps): ReactElement =
     <RouteWrapper>
       <ServerResponseHandler
         error={vocabularyItems.error}
-        loading={vocabularyItems.loading}
+        loading={vocabularyItems.loading && vocabularyItems.data === null}
         refresh={vocabularyItems.refresh}
       >
         <Root>
