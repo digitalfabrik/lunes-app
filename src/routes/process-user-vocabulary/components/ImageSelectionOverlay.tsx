@@ -36,6 +36,16 @@ const Container = styled(SafeAreaView)`
   background-color: ${props => props.theme.colors.black};
 `
 
+const takePhotoWithCamera = async (camera: Camera): Promise<string> => {
+  const file = await camera.takePhoto()
+  return Platform.OS === 'ios' ? file.path : `file://${file.path}`
+}
+
+const pickImageFromGallery = async (): Promise<string | undefined> => {
+  const { assets } = await launchImageLibrary({ mediaType: 'photo' })
+  return assets?.[0]?.uri
+}
+
 type ImageSelectionOverlayProps = {
   setVisible: (visible: boolean) => void
   pushImage: (imageUri: string) => void
@@ -47,24 +57,24 @@ const ImageSelectionOverlay = ({ setVisible, pushImage }: ImageSelectionOverlayP
   const { inForeground } = useAppState()
   const theme = useTheme()
 
-  const takePhoto = async () => {
+  const takePhoto = async (): Promise<void> => {
+    const currentCamera = camera.current
+    if (currentCamera === null) {
+      return
+    }
     try {
-      if (camera.current) {
-        const file = await camera.current.takePhoto()
-        const filePath = Platform.OS === 'ios' ? file.path : `file://${file.path}`
-        pushImage(filePath)
-        setVisible(false)
-      }
+      const filePath = await takePhotoWithCamera(currentCamera)
+      pushImage(filePath)
+      setVisible(false)
     } catch (error) {
       reportError(error)
     }
   }
 
-  const openGallery = async () => {
+  const openGallery = async (): Promise<void> => {
     try {
-      const { assets } = await launchImageLibrary({ mediaType: 'photo' })
-      const imageUri = assets?.[0]?.uri
-      if (imageUri) {
+      const imageUri = await pickImageFromGallery()
+      if (imageUri !== undefined) {
         pushImage(imageUri)
         setVisible(false)
       }

@@ -3,6 +3,7 @@ export const FONT_SIZES = {
   body: 16,
   listTitle: 18,
   heading: 20,
+  display: 32,
 }
 
 const LINE_HEIGHT_RATIOS = {
@@ -24,7 +25,9 @@ export const FONTS = {
   defaultFontSizeWithoutUnit: FONT_SIZES.body,
   largeFontSize: `${FONT_SIZES.listTitle}px`,
   headingFontSize: `${FONT_SIZES.heading}px`,
+  displayFontSize: `${FONT_SIZES.display}px`,
   lineHeightHeading: lineHeightInPx(FONT_SIZES.heading, LINE_HEIGHT_RATIOS.heading),
+  lineHeightDisplay: lineHeightInPx(FONT_SIZES.display, LINE_HEIGHT_RATIOS.heading),
   lineHeightListTitle: lineHeightInPx(FONT_SIZES.listTitle, LINE_HEIGHT_RATIOS.heading),
   lineHeightBody: lineHeightInPx(FONT_SIZES.body, LINE_HEIGHT_RATIOS.body),
   lineHeightCaption: lineHeightInPx(FONT_SIZES.caption, LINE_HEIGHT_RATIOS.caption),

@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ReactElement, useEffect, useReducer } from 'react'
+import React, { ReactElement, useEffect, useEffectEvent, useReducer } from 'react'
 import { AppState, Image, Platform } from 'react-native'
 import { PERMISSIONS } from 'react-native-permissions'
 import {
@@ -36,12 +36,12 @@ import useStorage, { useStorageCache } from '../../hooks/useStorage'
 import useTrackDropout from '../../hooks/useTrackDropout'
 import useTrackExerciseRepetition from '../../hooks/useTrackExerciseRepetition'
 import useTrackForegroundDuration from '../../hooks/useTrackForegroundDuration'
-import useTrainingExerciseKey from '../../hooks/useTrainingExerciseKey'
 import useVoiceRecognition from '../../hooks/useVoiceRecognition'
 import { StandardJob } from '../../models/Job'
 import VocabularyItem, { pronunciationOrWord, VocabularyItemTypes } from '../../models/VocabularyItem'
 import { Route, RoutesParams } from '../../navigation/NavigationTypes'
 import { trackEvent } from '../../services/AnalyticsService'
+import { getTrainingExerciseKey } from '../../services/exerciseKeys'
 import { getAtIndex, getLabels, moveToEnd, shuffleArray, stringifyVocabularyItem } from '../../services/helpers'
 import { hyphenated } from '../../services/hyphenation'
 import { reportError } from '../../services/sentry'
@@ -225,7 +225,7 @@ const SpeechTraining = ({ vocabularyItems, navigation, job }: SpeechTrainingProp
   const labels = getLabels().exercises.training.speech
   const currentWord = getAtIndex(state.vocabularyItems, state.currentVocabularyItemIndex)
 
-  const exerciseKey = useTrainingExerciseKey(TrainingExerciseKeys.speech, job.id.id)
+  const exerciseKey = getTrainingExerciseKey(TrainingExerciseKeys.speech, job.id.id)
   const vocabularyItemId = currentWord.id.type === VocabularyItemTypes.Standard ? currentWord.id.id : undefined
 
   useTrackExerciseRepetition(exerciseKey)
@@ -254,16 +254,20 @@ const SpeechTraining = ({ vocabularyItems, navigation, job }: SpeechTrainingProp
     }
   }, [state.currentVocabularyItemIndex, state.vocabularyItems])
 
+  const finishTraining = useEffectEvent((): void => {
+    markCompleted()
+    navigation.replace('TrainingFinished', {
+      trainingType: 'speech',
+      results: { correct: state.correctAnswersCount, total: state.vocabularyItems.length },
+      job,
+    })
+  })
+
   useEffect(() => {
     if (state.completed) {
-      markCompleted()
-      navigation.replace('TrainingFinished', {
-        trainingType: 'speech',
-        results: { correct: state.correctAnswersCount, total: state.vocabularyItems.length },
-        job,
-      })
+      finishTraining()
     }
-  }, [state.completed, state.vocabularyItems.length, state.correctAnswersCount, job, navigation, markCompleted])
+  }, [state.completed])
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
@@ -275,10 +279,10 @@ const SpeechTraining = ({ vocabularyItems, navigation, job }: SpeechTrainingProp
   }, [])
 
   const handlePressIn = async (): Promise<void> => {
+    const spokenWord = pronunciationOrWord(currentWord)
+    const { article } = currentWord
+    const hints = article === null ? [spokenWord] : [spokenWord, `${article.value} ${spokenWord}`]
     try {
-      const spokenWord = pronunciationOrWord(currentWord)
-      const { article } = currentWord
-      const hints = article === null ? [spokenWord] : [spokenWord, `${article.value} ${spokenWord}`]
       const results = await startRecording({ hints })
       dispatch({ type: 'speechResult', match: evaluateSpeechMatch(results, article, spokenWord) })
     } catch (error) {

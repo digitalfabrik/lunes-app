@@ -1,16 +1,17 @@
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ReactElement, useEffect, useMemo } from 'react'
+import React, { ReactElement, useEffect } from 'react'
 
 import ExerciseHeader from '../components/ExerciseHeader'
 import RouteWrapper from '../components/RouteWrapper'
 import VocabularyList from '../components/VocabularyList'
-import { StandardExerciseKeys, StandardExerciseKeyPayload } from '../constants/data'
+import { StandardExerciseKeys } from '../constants/data'
 import { useStorageCache } from '../hooks/useStorage'
 import useTrackExerciseRepetition from '../hooks/useTrackExerciseRepetition'
 import useTrackForegroundDuration from '../hooks/useTrackForegroundDuration'
 import { RoutesParams } from '../navigation/NavigationTypes'
 import { trackEvent } from '../services/AnalyticsService'
+import { getStandardExerciseKey } from '../services/exerciseKeys'
 import { reportError } from '../services/sentry'
 import { setExerciseProgress } from '../services/storageUtils'
 
@@ -24,13 +25,7 @@ const VocabularyListScreen = ({ route, navigation }: VocabularyListScreenProps):
   const unitId = contentType === 'standard' ? route.params.unitId : null
   const storageCache = useStorageCache()
 
-  const exerciseKey: StandardExerciseKeyPayload | null = useMemo(
-    () =>
-      unitId !== null
-        ? { type: 'exercise', exercise_type: StandardExerciseKeys.vocabularyList, unit_id: unitId.id }
-        : null,
-    [unitId],
-  )
+  const exerciseKey = getStandardExerciseKey(StandardExerciseKeys.vocabularyList, unitId)
 
   useTrackExerciseRepetition(exerciseKey)
   useTrackForegroundDuration(durationSeconds => {

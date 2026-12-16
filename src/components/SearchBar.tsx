@@ -13,19 +13,14 @@ type SearchBarProps = {
   style?: StyleProp<ViewStyle>
 }
 
-const SearchBar = ({
-  query,
-  setQuery,
-  placeholder = getLabels().search.enterWord,
-  style,
-}: SearchBarProps): ReactElement => {
+const SearchBar = ({ query, setQuery, placeholder, style }: SearchBarProps): ReactElement => {
   const theme = useTheme()
   return (
     <CustomTextInput
       value={query}
       clearable
       onChangeText={setQuery}
-      placeholder={placeholder}
+      placeholder={placeholder ?? getLabels().search.enterWord}
       rightContainer={
         <MagnifierIcon width={theme.spacingsPlain.md} height={theme.spacingsPlain.md} color={theme.colors.text} />
       }

@@ -1,7 +1,7 @@
 import { moveFile, unlink } from '@dr.pogodin/react-native-fs'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ReactElement, useEffect, useState } from 'react'
+import React, { ReactElement, useState } from 'react'
 import { Platform } from 'react-native'
 import styled, { useTheme } from 'styled-components/native'
 
@@ -16,9 +16,9 @@ import { ContentError } from '../../components/text/Content'
 import { HintText } from '../../components/text/Hint'
 import { ARTICLES, ArticleTypeExtended, BUTTONS_THEME, getArticleWithLabel } from '../../constants/data'
 import { useStorageCache } from '../../hooks/useStorage'
-import { UserVocabularyId } from '../../models/VocabularyItem'
+import { UserVocabularyId, UserVocabularyItem } from '../../models/VocabularyItem'
 import { RoutesParams } from '../../navigation/NavigationTypes'
-import { getUserVocabularyFileUri } from '../../services/Storage'
+import { getUserVocabularyFileUri, StorageCache } from '../../services/Storage'
 import { getLabels } from '../../services/helpers'
 import { reportError } from '../../services/sentry'
 import {
@@ -58,6 +58,75 @@ const StyledTitle = styled(Title)`
   margin-top: 0;
 `
 
+type UserVocabularyItemInput = {
+  itemToEdit: UserVocabularyItem | undefined
+  word: string
+  article: ArticleTypeExtended
+  images: string[]
+  recordingPath: string | null
+  locallyDeletedImages: string[]
+}
+
+const saveUserVocabularyItem = async (
+  storageCache: StorageCache,
+  { itemToEdit, word, article, images, recordingPath, locallyDeletedImages }: UserVocabularyItemInput,
+): Promise<void> => {
+  let id: UserVocabularyId
+  if (itemToEdit) {
+    id = itemToEdit.id
+    const originalImages = itemToEdit.images
+    const imagesToBeDeletedInStorage = locallyDeletedImages.filter(image => originalImages.includes(image))
+    await Promise.all(
+      imagesToBeDeletedInStorage.map(async image => {
+        await unlink(image)
+      }),
+    )
+    if (itemToEdit.audio && recordingPath !== itemToEdit.audio) {
+      await unlink(itemToEdit.audio)
+    }
+  } else {
+    id = await incrementNextUserVocabularyId(storageCache)
+  }
+
+  const imagePaths = await Promise.all(
+    images.map(async (image, index) => {
+      let path: string
+      const imageHasBeenSavedPreviously = itemToEdit?.images.includes(image)
+      if (imageHasBeenSavedPreviously) {
+        path = image
+      } else {
+        const timestamp = Date.now()
+        path = getUserVocabularyFileUri(`image-${id.index}-${index}-${timestamp}.jpg`)
+        await moveFile(image, path)
+      }
+      return path
+    }),
+  )
+
+  const audioPath = getUserVocabularyFileUri(`audio-${id.index}`)
+  const audioPathWithFormat = Platform.OS === 'ios' ? `${audioPath}.m4a` : `${audioPath}.mp4`
+  const hasNewRecording = recordingPath !== null && recordingPath !== itemToEdit?.audio
+
+  if (hasNewRecording) {
+    await moveFile(recordingPath, audioPathWithFormat)
+  }
+
+  const itemToSave = {
+    id,
+    word,
+    article: ARTICLES.find(articleType => articleType.id === article.id) ?? null,
+    images: imagePaths,
+    audio: hasNewRecording ? audioPathWithFormat : recordingPath,
+    alternatives: [],
+  }
+
+  if (itemToEdit) {
+    await editUserVocabularyItem(storageCache, itemToSave)
+  } else {
+    await addUserVocabularyItem(storageCache, itemToSave)
+  }
+}
+
 type UserVocabularyProcessScreenProps = {
   navigation: StackNavigationProp<RoutesParams, 'UserVocabularyProcess'>
   route: RouteProp<RoutesParams, 'UserVocabularyProcess'>
@@ -66,24 +135,17 @@ type UserVocabularyProcessScreenProps = {
 const UserVocabularyProcessScreen = ({ navigation, route }: UserVocabularyProcessScreenProps): ReactElement => {
   const { itemToEdit } = route.params
   const storageCache = useStorageCache()
-  const [images, setImages] = useState<string[]>([])
-  const [word, setWord] = useState<string>('')
-  const [article, setArticle] = useState<ArticleTypeExtended | null>(null)
+  const [images, setImages] = useState<string[]>(itemToEdit?.images ?? [])
+  const [word, setWord] = useState<string>(itemToEdit?.word ?? '')
+  const [article, setArticle] = useState<ArticleTypeExtended | null>(
+    () => getArticleWithLabel().find(item => item.id === itemToEdit?.article?.id) ?? null,
+  )
   const [hasWordErrorMessage, setHasWordErrorMessage] = useState<boolean>(false)
   const [hasArticleErrorMessage, setHasArticleErrorMessage] = useState<boolean>(false)
   const [hasImageErrorMessage, setHasImageErrorMessage] = useState<boolean>(false)
   const [showImageSelectionOverlay, setShowImageSelectionOverlay] = useState<boolean>(false)
-  const [recordingPath, setRecordingPath] = useState<string | null>(null)
+  const [recordingPath, setRecordingPath] = useState<string | null>(itemToEdit?.audio ?? null)
   const [locallyDeletedImages, setLocallyDeletedImages] = useState<string[]>([])
-
-  useEffect(() => {
-    if (itemToEdit) {
-      setWord(itemToEdit.word)
-      setArticle(getArticleWithLabel().find(item => item.id === itemToEdit.article?.id) ?? null)
-      setImages(itemToEdit.images)
-      setRecordingPath(itemToEdit.audio)
-    }
-  }, [itemToEdit])
 
   const {
     headline,
@@ -118,61 +180,14 @@ const UserVocabularyProcessScreen = ({ navigation, route }: UserVocabularyProces
     }
 
     try {
-      let id: UserVocabularyId
-      if (itemToEdit) {
-        id = itemToEdit.id
-        const originalImages = itemToEdit.images
-        const imagesToBeDeletedInStorage = locallyDeletedImages.filter(image => originalImages.includes(image))
-        await Promise.all(
-          imagesToBeDeletedInStorage.map(async image => {
-            await unlink(image)
-          }),
-        )
-        if (itemToEdit.audio && recordingPath !== itemToEdit.audio) {
-          await unlink(itemToEdit.audio)
-        }
-      } else {
-        id = await incrementNextUserVocabularyId(storageCache)
-      }
-
-      const imagePaths = await Promise.all(
-        images.map(async (image, index) => {
-          let path: string
-          const imageHasBeenSavedPreviously = itemToEdit?.images.includes(image)
-          if (imageHasBeenSavedPreviously) {
-            path = image
-          } else {
-            const timestamp = Date.now()
-            path = getUserVocabularyFileUri(`image-${id.index}-${index}-${timestamp}.jpg`)
-            await moveFile(image, path)
-          }
-          return path
-        }),
-      )
-
-      const audioPath = getUserVocabularyFileUri(`audio-${id.index}`)
-      const audioPathWithFormat = Platform.OS === 'ios' ? `${audioPath}.m4a` : `${audioPath}.mp4`
-      const hasNewRecording = recordingPath !== null && recordingPath !== itemToEdit?.audio
-
-      if (hasNewRecording) {
-        await moveFile(recordingPath, audioPathWithFormat)
-      }
-
-      const itemToSave = {
-        id,
+      await saveUserVocabularyItem(storageCache, {
+        itemToEdit,
         word,
-        article: ARTICLES.find(articleType => articleType.id === article.id) ?? null,
-        images: imagePaths,
-        audio: hasNewRecording ? audioPathWithFormat : recordingPath,
-        alternatives: [],
-      }
-
-      if (itemToEdit) {
-        await editUserVocabularyItem(storageCache, itemToSave)
-      } else {
-        await addUserVocabularyItem(storageCache, itemToSave)
-      }
-
+        article,
+        images,
+        recordingPath,
+        locallyDeletedImages,
+      })
       navigation.navigate('UserVocabularyList')
       resetFields()
     } catch (e) {

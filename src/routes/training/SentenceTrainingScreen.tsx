@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ActionDispatch, ReactElement, useEffect, useReducer } from 'react'
+import React, { ActionDispatch, ReactElement, useEffect, useEffectEvent, useReducer } from 'react'
 import { Image } from 'react-native'
 import styled from 'styled-components/native'
 
@@ -19,11 +19,11 @@ import { useStorageCache } from '../../hooks/useStorage'
 import useTrackDropout from '../../hooks/useTrackDropout'
 import useTrackExerciseRepetition from '../../hooks/useTrackExerciseRepetition'
 import useTrackForegroundDuration from '../../hooks/useTrackForegroundDuration'
-import useTrainingExerciseKey from '../../hooks/useTrainingExerciseKey'
 import { StandardJob } from '../../models/Job'
 import { VocabularyItemTypes } from '../../models/VocabularyItem'
 import { Route, RoutesParams } from '../../navigation/NavigationTypes'
 import { trackEvent } from '../../services/AnalyticsService'
+import { getTrainingExerciseKey } from '../../services/exerciseKeys'
 import { getAtIndex, getLabels } from '../../services/helpers'
 import { reportError } from '../../services/sentry'
 import TrainingExerciseContainer from './components/TrainingExerciseContainer'
@@ -118,7 +118,7 @@ const SentenceTraining = ({ job, sentences, navigation }: SentenceTrainingProps)
   const currentSentence = getAtIndex(state.sentences, state.currentSentenceIndex)
   const storageCache = useStorageCache()
 
-  const exerciseKey = useTrainingExerciseKey(TrainingExerciseKeys.sentence, job.id.id)
+  const exerciseKey = getTrainingExerciseKey(TrainingExerciseKeys.sentence, job.id.id)
   const vocabularyItemId =
     currentSentence.vocabularyItemId.type === VocabularyItemTypes.Standard
       ? currentSentence.vocabularyItemId.id
@@ -157,16 +157,20 @@ const SentenceTraining = ({ job, sentences, navigation }: SentenceTrainingProps)
     availableWords.filter(({ state }) => state === 'enabled').map(word => ({ ...word, state: 'hidden' })),
   )
 
+  const finishTraining = useEffectEvent((): void => {
+    markCompleted()
+    navigation.replace('TrainingFinished', {
+      trainingType: 'sentence',
+      job,
+      results: { correct: state.correctAnswersCount, total: state.sentences.length },
+    })
+  })
+
   useEffect(() => {
     if (state.allSentencesFinished) {
-      markCompleted()
-      navigation.replace('TrainingFinished', {
-        trainingType: 'sentence',
-        job,
-        results: { correct: state.correctAnswersCount, total: state.sentences.length },
-      })
+      finishTraining()
     }
-  }, [state.allSentencesFinished, job, navigation, state.correctAnswersCount, state.sentences.length, markCompleted])
+  }, [state.allSentencesFinished])
 
   useEffect(() => {
     const nextSentenceIndex = state.currentSentenceIndex + 1

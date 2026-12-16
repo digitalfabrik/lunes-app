@@ -62,7 +62,6 @@ type AudioPlayerProps = {
 
 const AudioPlayer = ({ audio, disabled, isTtsText = false }: AudioPlayerProps): ReactElement => {
   const ttsInitialized = useTtsState() === 'initialized'
-  const [soundPlayerInitialized, setSoundPlayerInitialized] = useState<boolean>(false)
   const [isActive, setIsActive] = useState(false)
   const isSilent = useIsSilent()
 
@@ -78,7 +77,6 @@ const AudioPlayer = ({ audio, disabled, isTtsText = false }: AudioPlayerProps): 
       SoundPlayer.play()
     })
     const onSoundPlayerFinishPlaying = SoundPlayer.addEventListener('FinishedPlaying', () => setIsActive(false))
-    setSoundPlayerInitialized(true)
 
     return () => {
       onFinishedLoadingSubscription.remove()
@@ -106,19 +104,14 @@ const AudioPlayer = ({ audio, disabled, isTtsText = false }: AudioPlayerProps): 
           ToastAndroid.show(getLabels().general.audio.noTtsEngine, ToastAndroid.SHORT)
         })
       }
-    } else if (soundPlayerInitialized) {
+    } else {
       setIsActive(true)
       SoundPlayer.loadUrl(audio)
     }
   }
 
   return (
-    <VolumeIcon
-      disabled={disabled || (!isTtsText && !soundPlayerInitialized) || isSilent}
-      isActive={isActive}
-      onPress={handleSpeakerClick}
-      testID='audio-player'
-    >
+    <VolumeIcon disabled={disabled || isSilent} isActive={isActive} onPress={handleSpeakerClick} testID='audio-player'>
       <Icon />
     </VolumeIcon>
   )

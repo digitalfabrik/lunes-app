@@ -1,4 +1,4 @@
-import React, { ReactElement } from 'react'
+import React, { ReactElement, useCallback } from 'react'
 import { Platform, Share } from 'react-native'
 import styled from 'styled-components/native'
 
@@ -30,7 +30,9 @@ const ButtonContainer = styled.View`
 
 const GdprExportScreen = (): ReactElement => {
   const [installationId] = useStorage('installationId')
-  const { loading, error, data, refresh } = useLoadAsync(getAnalyticsExport, installationId ?? '')
+  const { loading, error, data, refresh } = useLoadAsync(
+    useCallback(() => getAnalyticsExport(installationId ?? ''), [installationId]),
+  )
 
   const prettyData = JSON.stringify(data, undefined, 2)
 

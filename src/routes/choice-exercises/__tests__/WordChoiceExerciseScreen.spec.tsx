@@ -303,6 +303,15 @@ describe('WordChoiceExerciseScreen', () => {
       })
     })
 
+    it('should track the current position when the screen is removed after answering a word', () => {
+      const { getByText } = renderScreen()
+      selectAnswerAndPressNext(getByText, 'Spachtel')
+
+      act(() => beforeRemoveHandler!())
+
+      expect(trackEvent).toHaveBeenCalledWith(storageCache, expect.objectContaining({ position: 2, total: 4 }))
+    })
+
     it('should not listen for navigation events for repetition exercises without a unit_id', () => {
       renderWithStorageCache(storageCache, <WordChoiceExerciseScreen route={repetitionRoute} navigation={navigation} />)
 

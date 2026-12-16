@@ -1,6 +1,6 @@
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ReactElement, useEffect, useReducer } from 'react'
+import React, { ReactElement, useEffect, useEffectEvent, useReducer } from 'react'
 import { Image } from 'react-native'
 import styled from 'styled-components/native'
 
@@ -27,7 +27,6 @@ import { useStorageCache } from '../../hooks/useStorage'
 import useTrackDropout from '../../hooks/useTrackDropout'
 import useTrackExerciseRepetition from '../../hooks/useTrackExerciseRepetition'
 import useTrackForegroundDuration from '../../hooks/useTrackForegroundDuration'
-import useTrainingExerciseKey from '../../hooks/useTrainingExerciseKey'
 import { StandardJob } from '../../models/Job'
 import VocabularyItem, {
   areVocabularyItemIdsEqual,
@@ -36,6 +35,7 @@ import VocabularyItem, {
 } from '../../models/VocabularyItem'
 import { Route, RoutesParams } from '../../navigation/NavigationTypes'
 import { trackEvent } from '../../services/AnalyticsService'
+import { getTrainingExerciseKey } from '../../services/exerciseKeys'
 import { getAtIndex, getLabels, moveToEnd, shuffleArray } from '../../services/helpers'
 import { hyphenated } from '../../services/hyphenation'
 import { reportError } from '../../services/sentry'
@@ -171,7 +171,7 @@ const ImageTraining = ({ vocabularyItems, navigation, job }: ImageTrainingProps)
   const word = getAtIndex(state.vocabularyItems, state.currentVocabularyItemIndex)
   const storageCache = useStorageCache()
 
-  const exerciseKey = useTrainingExerciseKey(TrainingExerciseKeys.image, job.id.id)
+  const exerciseKey = getTrainingExerciseKey(TrainingExerciseKeys.image, job.id.id)
   const vocabularyItemId = word.id.type === VocabularyItemTypes.Standard ? word.id.id : undefined
 
   useTrackExerciseRepetition(exerciseKey)
@@ -213,16 +213,20 @@ const ImageTraining = ({ vocabularyItems, navigation, job }: ImageTrainingProps)
     ).catch(reportError)
   }, [state.vocabularyItems])
 
+  const finishTraining = useEffectEvent((): void => {
+    markCompleted()
+    navigation.replace('TrainingFinished', {
+      trainingType: 'image',
+      results: { correct: state.correctAnswersCount, total: state.vocabularyItems.length },
+      job,
+    })
+  })
+
   useEffect(() => {
     if (state.completed) {
-      markCompleted()
-      navigation.replace('TrainingFinished', {
-        trainingType: 'image',
-        results: { correct: state.correctAnswersCount, total: state.vocabularyItems.length },
-        job,
-      })
+      finishTraining()
     }
-  }, [state.completed, state.vocabularyItems.length, state.correctAnswersCount, job, navigation, markCompleted])
+  }, [state.completed])
 
   if (state.vocabularyItems.length === 0) {
     return null

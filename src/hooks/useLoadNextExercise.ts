@@ -20,10 +20,7 @@ export const loadNextExercise = async (progress: Progress, job: Job): Promise<Ne
 
 const useLoadNextExercise = (job: Job): Return<NextExerciseData> => {
   const [progress] = useStorage('progress')
-  return useLoadAsync(
-    useCallback(() => loadNextExercise(progress, job), [progress, job]),
-    null,
-  )
+  return useLoadAsync(useCallback(() => loadNextExercise(progress, job), [progress, job]))
 }
 
 export default useLoadNextExercise

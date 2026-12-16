@@ -82,8 +82,9 @@ const SettingsScreen = ({ navigation }: SettingsScreenProps): ReactElement => {
 
   const onDeleteAnalyticsData = async (): Promise<void> => {
     setIsDeleteConfirmationVisible(false)
+    const installationIdToDelete = installationId ?? ''
     try {
-      await deleteAnalyticsData(installationId ?? '')
+      await deleteAnalyticsData(installationIdToDelete)
       setDeletionModalText(deleteAnalyticsDataSuccess)
     } catch {
       setDeletionModalText(deleteAnalyticsDataError)

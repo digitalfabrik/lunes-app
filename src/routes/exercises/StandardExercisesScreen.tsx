@@ -1,6 +1,6 @@
-import { RouteProp, useIsFocused } from '@react-navigation/native'
+import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { useEffect, useState, ReactElement } from 'react'
+import React, { useState, ReactElement } from 'react'
 import { FlatList, View } from 'react-native'
 import styled, { useTheme } from 'styled-components/native'
 
@@ -19,6 +19,7 @@ import {
   EXERCISES,
   StandardExerciseKeys,
   SCORE_THRESHOLD_POSITIVE_FEEDBACK,
+  Progress,
 } from '../../constants/data'
 import useLoadWordsByUnit from '../../hooks/useLoadWordsByUnit'
 import useStorage from '../../hooks/useStorage'
@@ -59,6 +60,17 @@ const UnitItem = styled(PressableOpacity)`
   gap: ${props => props.theme.spacings.sm};
 `
 
+const getExerciseFeedback = (exerciseScores: NonNullable<Progress[string]>): ExerciseFeedback[] => {
+  const feedback = Object.values(exerciseScores).map(score => {
+    if (!score) {
+      return ExerciseFeedback.NONE
+    }
+    return score > SCORE_THRESHOLD_POSITIVE_FEEDBACK ? ExerciseFeedback.POSITIVE : ExerciseFeedback.NEGATIVE
+  })
+  feedback[0] = ExerciseFeedback.NONE
+  return feedback
+}
+
 type ExercisesScreenProps = {
   route: RouteProp<RoutesParams, 'StandardExercises'>
   navigation: StackNavigationProp<RoutesParams, 'StandardExercises'>
@@ -71,31 +83,8 @@ const StandardExercisesScreen = ({ route, navigation }: ExercisesScreenProps): R
   const [scores] = useStorage('progress')
   const nextExerciseNumber = getNumberOfUnlockedExercises(scores, unit.id)
   const nextExercise = Object.values(EXERCISES).find(exercise => exercise.level === nextExerciseNumber) ?? null
-  const [feedback, setFeedback] = useState<ExerciseFeedback[]>([])
-  const [isFeedbackSet, setIsFeedbackSet] = useState<boolean>(false)
-  const isFocused = useIsFocused()
+  const feedback = getExerciseFeedback(scores[unit.id.id] ?? {})
   const { data: vocabularyItems, error, loading, refresh } = useLoadWordsByUnit(unit)
-
-  useEffect(() => {
-    if (!isFeedbackSet) {
-      const exerciseScores = scores[unit.id.id] ?? {}
-      const updatedFeedback: ExerciseFeedback[] = Object.values(exerciseScores).map(score => {
-        if (!score) {
-          return ExerciseFeedback.NONE
-        }
-        return score > SCORE_THRESHOLD_POSITIVE_FEEDBACK ? ExerciseFeedback.POSITIVE : ExerciseFeedback.NEGATIVE
-      })
-      updatedFeedback[0] = ExerciseFeedback.NONE
-      setFeedback(updatedFeedback)
-      setIsFeedbackSet(true)
-    }
-  }, [isFeedbackSet, unit, scores])
-
-  useEffect(() => {
-    if (isFocused) {
-      setIsFeedbackSet(false)
-    }
-  }, [isFocused])
 
   const handleNavigation = (item: Exercise): void => {
     if (nextExercise && item.level > nextExercise.level) {

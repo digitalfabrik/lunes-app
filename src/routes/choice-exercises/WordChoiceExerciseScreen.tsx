@@ -1,14 +1,15 @@
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { ReactElement, useMemo } from 'react'
+import React, { ReactElement } from 'react'
 
 import RouteWrapper from '../../components/RouteWrapper'
-import { StandardExerciseKeys, StandardExerciseKeyPayload } from '../../constants/data'
+import { StandardExerciseKeys } from '../../constants/data'
 import { useStorageCache } from '../../hooks/useStorage'
 import useTrackExerciseRepetition from '../../hooks/useTrackExerciseRepetition'
 import useTrackForegroundDuration from '../../hooks/useTrackForegroundDuration'
 import { RoutesParams } from '../../navigation/NavigationTypes'
 import { trackEvent } from '../../services/AnalyticsService'
+import { getStandardExerciseKey } from '../../services/exerciseKeys'
 import WordChoiceExercise from './components/WordChoiceExercise'
 
 type WordChoiceExerciseScreenProps = {
@@ -23,13 +24,7 @@ const WordChoiceExerciseScreen = ({ navigation, route }: WordChoiceExerciseScree
 
   const storageCache = useStorageCache()
 
-  const exerciseKey: StandardExerciseKeyPayload | null = useMemo(
-    () =>
-      unitId !== null
-        ? { type: 'exercise', exercise_type: StandardExerciseKeys.wordChoiceExercise, unit_id: unitId.id }
-        : null,
-    [unitId],
-  )
+  const exerciseKey = getStandardExerciseKey(StandardExerciseKeys.wordChoiceExercise, unitId)
 
   useTrackExerciseRepetition(exerciseKey)
   useTrackForegroundDuration(durationSeconds => {
