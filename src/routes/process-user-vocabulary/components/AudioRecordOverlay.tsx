@@ -2,7 +2,7 @@ import React, { ReactElement, useMemo, useState } from 'react'
 import { Modal as RNModal, Platform, Pressable } from 'react-native'
 import { createSound } from 'react-native-nitro-sound'
 import { PERMISSIONS } from 'react-native-permissions'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import styled, { useTheme } from 'styled-components/native'
 
 import { CloseIcon, MicrophoneIcon } from '../../../../assets/images'
@@ -44,7 +44,8 @@ const Content = styled.View`
 
 const Heading = styled(HeadingText)`
   text-align: center;
-  font-size: ${props => props.theme.spacings.lg};
+  font-size: ${props => props.theme.fonts.displayFontSize};
+  line-height: ${props => props.theme.fonts.lineHeightDisplay};
 `
 
 const HeadingContainer = styled.View`
@@ -52,7 +53,7 @@ const HeadingContainer = styled.View`
 `
 
 const RecordingInfo = styled.Text`
-  font-size: ${props => props.theme.spacings.lg};
+  font-size: ${props => props.theme.fonts.displayFontSize};
   text-align: center;
 `
 
@@ -170,40 +171,44 @@ const AudioRecordOverlay = ({
 
   return (
     <RNModal visible transparent animationType='fade' onRequestClose={onClose} accessibilityViewIsModal>
-      <Container>
-        <Icon onPress={onClose} accessibilityRole='button' accessibilityLabel={getLabels().general.close}>
-          <CloseIcon width={theme.spacingsPlain.lg} height={theme.spacingsPlain.lg} color={theme.colors.primary} />
-        </Icon>
-        <>
-          {permissionGranted && (
-            <Content>
-              <HeadingContainer>
-                <Heading>{isPressed ? talk : hold}</Heading>
-              </HeadingContainer>
-              <InfoContainer>
-                <MeteringInfo>
-                  {cleanedMetering.map((element, index) => (
-                    // eslint-disable-next-line react/no-array-index-key -- no better key available and order of items doesn't change
-                    <MeteringBar key={index} height={element} />
-                  ))}
-                </MeteringInfo>
-                <RecordingInfo>{stringifiedRecordingTime.slice(1, stringifiedRecordingTime.length)}</RecordingInfo>
-              </InfoContainer>
-              <RecordIcon
-                onPressIn={onStartRecording}
-                onPressOut={onStopRecording}
-                isPressed={isPressed}
-                testID='record-audio-button'
-              >
-                <MicrophoneIcon width={theme.spacingsPlain.xxl} height={theme.spacingsPlain.xxl} />
-              </RecordIcon>
-            </Content>
+      <SafeAreaProvider>
+        <Container>
+          <Icon onPress={onClose} accessibilityRole='button' accessibilityLabel={getLabels().general.close}>
+            <CloseIcon width={theme.spacingsPlain.lg} height={theme.spacingsPlain.lg} color={theme.colors.primary} />
+          </Icon>
+          <>
+            {permissionGranted && (
+              <Content>
+                <HeadingContainer>
+                  <Heading>{isPressed ? talk : hold}</Heading>
+                </HeadingContainer>
+                <InfoContainer>
+                  <MeteringInfo>
+                    {cleanedMetering.map((element, index) => (
+                      // eslint-disable-next-line react/no-array-index-key -- no better key available and order of items doesn't change
+                      <MeteringBar key={index} height={element} />
+                    ))}
+                  </MeteringInfo>
+                  <RecordingInfo>{stringifiedRecordingTime.slice(1, stringifiedRecordingTime.length)}</RecordingInfo>
+                </InfoContainer>
+                <RecordIcon
+                  onPressIn={onStartRecording}
+                  onPressOut={onStopRecording}
+                  isPressed={isPressed}
+                  accessibilityRole='button'
+                  accessibilityLabel={isPressed ? talk : hold}
+                  testID='record-audio-button'
+                >
+                  <MicrophoneIcon width={theme.spacingsPlain.xxl} height={theme.spacingsPlain.xxl} />
+                </RecordIcon>
+              </Content>
+            )}
+          </>
+          {permissionRequested && !permissionGranted && (
+            <NotAuthorisedView description={description} setVisible={setShowAudioRecordOverlay} />
           )}
-        </>
-        {permissionRequested && !permissionGranted && (
-          <NotAuthorisedView description={description} setVisible={setShowAudioRecordOverlay} />
-        )}
-      </Container>
+        </Container>
+      </SafeAreaProvider>
     </RNModal>
   )
 }
