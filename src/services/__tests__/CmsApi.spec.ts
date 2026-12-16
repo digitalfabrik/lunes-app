@@ -41,6 +41,16 @@ const hint = {
   urlLabel: 'Mehr über unsere Angebote für Fachkräfte',
 }
 
+const welcomeResponse = {
+  welcome_title: 'Willkommen im telc-Bereich',
+  welcome_subtitle: 'Viel Erfolg beim Lernen',
+}
+
+const welcome = {
+  title: 'Willkommen im telc-Bereich',
+  subtitle: 'Viel Erfolg beim Lernen',
+}
+
 const jobResponse = {
   id: 7,
   name: 'Erste Schritte',
@@ -155,7 +165,14 @@ describe('CmsApi', () => {
         code: 'band-1',
         installation_id: 'installation-1',
       })
-      expect(contentArea).toEqual({ id: 1, token: 'telc_token', name: 'telc gGmbH', code: 'band-1', branding: {} })
+      expect(contentArea).toEqual({
+        id: 1,
+        token: 'telc_token',
+        name: 'telc gGmbH',
+        code: 'band-1',
+        branding: {},
+        welcome: {},
+      })
     })
 
     it('should return the branding of the area', async () => {
@@ -163,7 +180,14 @@ describe('CmsApi', () => {
 
       const contentArea = await registerContentArea('band-1', 'installation-1')
 
-      expect(contentArea).toEqual({ id: 1, token: 'telc_token', name: 'telc gGmbH', code: 'band-1', branding })
+      expect(contentArea).toEqual({
+        id: 1,
+        token: 'telc_token',
+        name: 'telc gGmbH',
+        code: 'band-1',
+        branding,
+        welcome: {},
+      })
     })
 
     it('should leave out branding the CMS has not set', async () => {
@@ -229,6 +253,26 @@ describe('CmsApi', () => {
       expect(contentArea.hint).toEqual({ text: hint.text })
     })
 
+    it('should return the welcome texts of the area', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { token: 'telc_token', area: { ...areaResponse, ...welcomeResponse } },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.welcome).toEqual(welcome)
+    })
+
+    it('should leave out a welcome text the CMS has not set', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { token: 'telc_token', area: { ...areaResponse, ...welcomeResponse, welcome_subtitle: '  ' } },
+      } as never)
+
+      const contentArea = await registerContentArea('band-1', 'installation-1')
+
+      expect(contentArea.welcome).toEqual({ title: welcome.title })
+    })
+
     it('should reject an unknown code as an invalid area code', async () => {
       const badRequest = new AxiosError('Request failed with status code 400')
       badRequest.response = { status: 400 } as AxiosResponse
@@ -245,13 +289,15 @@ describe('CmsApi', () => {
   })
 
   describe('getContentAreaInfo', () => {
-    it('should post only the code and return the branding and hint without a token', async () => {
-      mocked(postToEndpoint).mockResolvedValueOnce({ data: { area: { ...areaResponse, ...hintResponse } } } as never)
+    it('should post only the code and return the branding, hint and welcome texts without a token', async () => {
+      mocked(postToEndpoint).mockResolvedValueOnce({
+        data: { area: { ...areaResponse, ...hintResponse, ...welcomeResponse } },
+      } as never)
 
       const result = await getContentAreaInfo('band-1')
 
       expect(postToEndpoint).toHaveBeenCalledWith('areas/info/', { code: 'band-1' })
-      expect(result).toEqual({ branding, hint })
+      expect(result).toEqual({ branding, hint, welcome })
     })
   })
 })
