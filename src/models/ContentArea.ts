@@ -13,9 +13,15 @@ export type ContentAreaHint = {
   urlLabel?: string
 }
 
+export type ContentAreaWelcome = {
+  title?: string
+  subtitle?: string
+}
+
 export type ContentAreaInfo = {
   branding?: ContentAreaBranding
   hint?: ContentAreaHint
+  welcome?: ContentAreaWelcome
 }
 
 type ContentArea = {
