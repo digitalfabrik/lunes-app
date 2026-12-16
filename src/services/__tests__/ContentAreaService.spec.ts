@@ -150,6 +150,15 @@ describe('ContentAreaService', () => {
       expect(storageCache.getItem('contentAreas')).toEqual([{ ...oldTelc, hint }])
     })
 
+    it('should add welcome texts the CMS now serves', async () => {
+      const welcome = { title: 'Willkommen im telc-Bereich', subtitle: 'Viel Erfolg beim Lernen' }
+      mocked(getContentAreaInfo).mockResolvedValue({ branding: oldBranding, hint: oldHint, welcome })
+
+      await refreshContentAreaInfo(storageCache)
+
+      expect(storageCache.getItem('contentAreas')).toEqual([{ ...oldTelc, welcome }])
+    })
+
     it('should drop a hint the CMS no longer serves', async () => {
       mocked(getContentAreaInfo).mockResolvedValue({ branding: oldBranding, hint: undefined })
 

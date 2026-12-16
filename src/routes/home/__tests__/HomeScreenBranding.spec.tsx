@@ -55,6 +55,30 @@ describe('HomeScreen branding', () => {
     expect(getByText(telcJob!.name)).toBeDefined()
   })
 
+  it('should show the welcome texts the area has set', async () => {
+    const welcome = { title: 'Schön, dass du da bist', subtitle: 'Viel Erfolg beim Lernen' }
+
+    const { getByText, queryByText } = await renderHome([{ id: telcJob!.id.id, token: telc.token }], telcJob!.name, {
+      ...telc,
+      welcome,
+    })
+
+    expect(getByText(welcome.title)).toBeDefined()
+    expect(getByText(welcome.subtitle)).toBeDefined()
+    expect(queryByText('Willkommen im telc-Bereich')).toBeNull()
+    expect(queryByText(getLabels().home.haveFun)).toBeNull()
+  })
+
+  it('should fall back to the default for a welcome text the area has not set', async () => {
+    const { getByText } = await renderHome([{ id: telcJob!.id.id, token: telc.token }], telcJob!.name, {
+      ...telc,
+      welcome: { title: 'Schön, dass du da bist' },
+    })
+
+    expect(getByText('Schön, dass du da bist')).toBeDefined()
+    expect(getByText(getLabels().home.haveFun)).toBeDefined()
+  })
+
   it('should show the hint of the area below the cards of a telc job', async () => {
     const { getByTestId, getByText } = await renderHome([{ id: telcJob!.id.id, token: telc.token }], telcJob!.name)
 

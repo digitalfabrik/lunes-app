@@ -3,7 +3,13 @@ import { isAxiosError } from 'axios'
 import { Article, ARTICLES } from '../constants/data'
 import { InvalidContentAreaCodeError, NetworkError } from '../constants/endpoints'
 import { isHexColor } from '../constants/theme/contrast'
-import ContentArea, { ContentAreaBranding, ContentAreaHint, ContentAreaInfo, WithToken } from '../models/ContentArea'
+import ContentArea, {
+  ContentAreaBranding,
+  ContentAreaHint,
+  ContentAreaInfo,
+  ContentAreaWelcome,
+  WithToken,
+} from '../models/ContentArea'
 import Feedback, { FeedbackTarget } from '../models/Feedback'
 import { JobId, StandardJob, StandardJobId } from '../models/Job'
 import { StandardUnit, StandardUnitId } from '../models/Unit'
@@ -93,6 +99,8 @@ type AreaResponse = {
   primary_color?: string
   learning_color?: string
   training_color?: string
+  welcome_title?: string
+  welcome_subtitle?: string
   additional_information_title?: string
   additional_information?: string
   additional_information_url?: string
@@ -135,9 +143,15 @@ const transformAreaHint = (area: AreaResponse): ContentAreaHint | undefined => {
   }
 }
 
+const transformAreaWelcome = (area: AreaResponse): ContentAreaWelcome => ({
+  title: emptyToUndefined(area.welcome_title?.trim()),
+  subtitle: emptyToUndefined(area.welcome_subtitle?.trim()),
+})
+
 const transformAreaInfo = (area: AreaResponse): ContentAreaInfo => ({
   branding: transformAreaBranding(area),
   hint: transformAreaHint(area),
+  welcome: transformAreaWelcome(area),
 })
 
 export const registerContentArea = async (code: string, installationId?: string): Promise<ContentArea> => {
