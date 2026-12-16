@@ -223,7 +223,7 @@ export const loadStorageCache = async (): Promise<StorageCache> => {
 }
 
 const StorageContextProvider = ({ children }: StorageCacheContextProviderProps): ReactElement | null => {
-  const { data: storageCache } = useLoadAsync(loadStorageCache, null)
+  const { data: storageCache } = useLoadAsync(loadStorageCache)
 
   if (storageCache !== null) {
     return <StorageCacheContext.Provider value={storageCache}>{children}</StorageCacheContext.Provider>

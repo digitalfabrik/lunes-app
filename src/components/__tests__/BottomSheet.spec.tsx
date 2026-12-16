@@ -1,38 +1,37 @@
 import { waitFor } from '@testing-library/react-native'
-import React from 'react'
+import React, { ReactElement } from 'react'
 import { Text } from 'react-native'
 
-import useIsReducedMotionEnabled from '../../hooks/useIsReducedMotionEnabled'
 import render from '../../testing/render'
 import BottomSheet from '../BottomSheet'
-
-jest.mock('../../hooks/useIsReducedMotionEnabled')
 
 describe('BottomSheet', () => {
   const content = 'Sheet content'
 
-  const renderSheet = (visible: boolean) =>
-    render(
-      <BottomSheet visible={visible}>
-        <Text>{content}</Text>
-      </BottomSheet>,
-    )
+  const sheet = (visible: boolean, text: string = content): ReactElement => (
+    <BottomSheet visible={visible}>
+      <Text>{text}</Text>
+    </BottomSheet>
+  )
 
-  describe('with reduced motion', () => {
-    it('should show the content while visible and hide it again once closed', async () => {
-      jest.mocked(useIsReducedMotionEnabled).mockReturnValue(true)
+  it('should show the content while visible and hide it again once closed', async () => {
+    const { queryByText, rerender } = render(sheet(true))
+    expect(queryByText(content)).toBeTruthy()
 
-      const { queryByText, rerender } = renderSheet(true)
-      expect(queryByText(content)).toBeTruthy()
+    // The sheet stays mounted until the closing animation completed, so it only disappears afterwards
+    rerender(sheet(false))
 
-      // The sheet stays mounted until the closing animation completed, so it only disappears afterwards
-      rerender(
-        <BottomSheet visible={false}>
-          <Text>{content}</Text>
-        </BottomSheet>,
-      )
+    await waitFor(() => expect(queryByText(content)).toBeNull())
+  })
 
-      await waitFor(() => expect(queryByText(content)).toBeNull())
-    })
+  it('should keep showing the last visible content while closing', async () => {
+    const newContent = 'New content'
+
+    const { queryByText, rerender } = render(sheet(true))
+    rerender(sheet(false, newContent))
+
+    expect(queryByText(content)).toBeTruthy()
+    expect(queryByText(newContent)).toBeNull()
+    await waitFor(() => expect(queryByText(content)).toBeNull())
   })
 })

@@ -80,14 +80,8 @@ export default defineConfig([
       '@typescript-eslint/consistent-indexed-object-style': 'off',
       // Requires destructuring instead of repeated member access
       '@typescript-eslint/prefer-destructuring': 'off',
-      // Forbids reading or writing refs during render
-      'react-hooks/refs': 'off',
       // Requires a default case in every switch statement (covered by switch-exhaustiveness-check)
       'default-case': 'off',
-
-      // --- new hooks that we should eventually enable
-      // Forbids setting state directly inside an effect
-      'react-hooks/set-state-in-effect': 'off',
 
       // --- Lints with customized settings
       // Requires braces around all control-statement bodies
@@ -130,6 +124,8 @@ export default defineConfig([
       'react/no-unused-prop-types': 'warn',
       // Requires all reactive values to be listed in hook dependency arrays
       'react-hooks/exhaustive-deps': 'error',
+      // Reports code the React Compiler can't optimize yet, which otherwise skips the component silently
+      'react-hooks/todo': 'error',
 
       // Forbids constructors that only call super or do nothing
       '@typescript-eslint/no-useless-constructor': 'error',

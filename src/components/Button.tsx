@@ -80,12 +80,13 @@ const Button = (props: ButtonProps): ReactElement => {
     disabled = false,
     buttonTheme = BUTTONS_THEME.outlined,
     style,
-    iconSize = theme.spacingsPlain.md,
+    iconSize: customIconSize,
     fitToContentWidth,
     testID = 'button',
     textColor,
     accessibilityRole = 'button',
   } = props
+  const iconSize = customIconSize ?? theme.spacingsPlain.md
   const buttonWidth = fitToContentWidth ? undefined : screenWidth * BUTTON_WIDTH_RATIO
 
   const getTextColor = (): Color => {

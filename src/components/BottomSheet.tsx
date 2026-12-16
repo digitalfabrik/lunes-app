@@ -1,4 +1,4 @@
-import React, { ReactElement, useEffect, useRef, useState } from 'react'
+import React, { ReactElement, useEffect, useState } from 'react'
 import { Animated, Easing, Modal, useWindowDimensions } from 'react-native'
 import { initialWindowMetrics } from 'react-native-safe-area-context'
 import styled, { useTheme } from 'styled-components/native'
@@ -23,15 +23,20 @@ const ModalBody = styled(Animated.View)<{ bottomPadding: number; backgroundColor
   overflow: hidden;
 `
 
+type ExitProps = Pick<BottomSheetProps, 'children' | 'backgroundColor'>
+
 /**
  * Returns the passed props if the component should render, otherwise it retains the last rendered props
  */
-const useExitProps = <T,>(props: T, shouldRender: boolean): T => {
-  const prevPropsRef = useRef(props)
-  if (shouldRender) {
-    prevPropsRef.current = props
+const useExitProps = ({ children, backgroundColor }: ExitProps, shouldRender: boolean): ExitProps => {
+  const [lastRenderedProps, setLastRenderedProps] = useState<ExitProps>({ children, backgroundColor })
+  if (!shouldRender) {
+    return lastRenderedProps
   }
-  return prevPropsRef.current
+  if (lastRenderedProps.children !== children || lastRenderedProps.backgroundColor !== backgroundColor) {
+    setLastRenderedProps({ children, backgroundColor })
+  }
+  return { children, backgroundColor }
 }
 
 export type BottomSheetProps = {
@@ -52,10 +57,13 @@ const BottomSheet = ({ visible, ...props }: BottomSheetProps): ReactElement => {
 
   const { durationMs } = theme.animations
   const isReducedMotionEnabled = useIsReducedMotionEnabled()
-  const slideInAnimation = useRef(new Animated.Value(0)).current
+  const [slideInAnimation] = useState(() => new Animated.Value(0))
+  if (visible && !shouldBeVisible) {
+    setShouldBeVisible(true)
+  }
+
   useEffect(() => {
     if (visible) {
-      setShouldBeVisible(true)
       Animated.timing(slideInAnimation, {
         toValue: 1,
         duration: durationMs,

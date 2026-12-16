@@ -41,10 +41,7 @@ export const loadAllWords = async (storageCache: StorageCache): Promise<Vocabula
 
 const useLoadAllWords = (): Return<VocabularyItem[]> => {
   const storageCache = useStorageCache()
-  return useLoadAsync(
-    useCallback(() => loadAllWords(storageCache), [storageCache]),
-    null,
-  )
+  return useLoadAsync(useCallback(() => loadAllWords(storageCache), [storageCache]))
 }
 
 export default useLoadAllWords

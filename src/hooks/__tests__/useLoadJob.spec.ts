@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react-native'
 import { mocked } from 'jest-mock'
 import React, { ReactElement, ReactNode } from 'react'
 
+import { JobId } from '../../models/Job'
 import { getJob } from '../../services/CmsApi'
 import { StorageCache, StorageCacheContext } from '../../services/Storage'
 import { mockJobs } from '../../testing/mockJob'
@@ -31,5 +32,32 @@ describe('useLoadJob', () => {
     renderHook(() => useLoadJob({ type: 'standard', id: 1 }), { wrapper })
 
     await waitFor(() => expect(getJob).toHaveBeenCalledWith({ id: { type: 'standard', id: 1 }, token: undefined }))
+  })
+
+  it('should not load the job again when rerendered with the same job', async () => {
+    const jobId: JobId = { type: 'standard', id: 1 }
+    const { result, rerender } = renderHook(({ id }: { id: JobId }) => useLoadJob(id), {
+      wrapper,
+      initialProps: { id: jobId },
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    rerender({ id: jobId })
+
+    expect(getJob).toHaveBeenCalledTimes(1)
+  })
+
+  it('should not load the job again when rerendered with an equal job id', async () => {
+    const jobId: JobId = { type: 'standard', id: 1 }
+    const { result, rerender } = renderHook(({ id }: { id: JobId }) => useLoadJob(id), {
+      wrapper,
+      initialProps: { id: jobId },
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    rerender({ id: { ...jobId } })
+
+    expect(getJob).toHaveBeenCalledTimes(1)
+    expect(result.current.loading).toBe(false)
   })
 })

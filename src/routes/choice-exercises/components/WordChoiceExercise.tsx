@@ -23,12 +23,12 @@ import {
   SimpleResult,
 } from '../../../constants/data'
 import useRepetitionService from '../../../hooks/useRepetitionService'
-import useStandardExerciseKey from '../../../hooks/useStandardExerciseKey'
 import { useStorageCache } from '../../../hooks/useStorage'
 import useTrackDropout from '../../../hooks/useTrackDropout'
 import { StandardUnitId } from '../../../models/Unit'
 import VocabularyItem, { AlternativeWord, VocabularyItemTypes } from '../../../models/VocabularyItem'
 import { RoutesParams, VocabularyItemResult } from '../../../navigation/NavigationTypes'
+import { getStandardExerciseKey } from '../../../services/exerciseKeys'
 import { getAtIndex, getLabels, moveToEnd, shuffleArray, stringifyVocabularyItem } from '../../../services/helpers'
 import { hyphenated } from '../../../services/hyphenation'
 import { reportError } from '../../../services/sentry'
@@ -119,7 +119,7 @@ const WordChoiceExercise = ({
 
   const count = vocabularyItems.length
 
-  const exerciseKey = useStandardExerciseKey(StandardExerciseKeys.wordChoiceExercise, unitId)
+  const exerciseKey = getStandardExerciseKey(StandardExerciseKeys.wordChoiceExercise, unitId)
 
   const { markCompleted } = useTrackDropout(navigation, exerciseKey, state.currentWord, count)
 

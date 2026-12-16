@@ -57,7 +57,6 @@ const AudioRecorder = ({ recordingPath, setRecordingPath }: AudioRecorderProps):
         <AudioRecordOverlay
           onClose={onCloseRecording}
           onAudioRecorded={setRecordingPath}
-          recordingPath={recordingPath}
           setShowAudioRecordOverlay={setShowAudioRecordOverlay}
         />
       )}

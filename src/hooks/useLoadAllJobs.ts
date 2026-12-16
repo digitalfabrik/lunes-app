@@ -28,10 +28,7 @@ export const loadAllJobs = async (storageCache: StorageCache): Promise<StandardJ
 
 const useLoadAllJobs = (): Return<StandardJob[]> => {
   const storageCache = useStorageCache()
-  return useLoadAsync(
-    useCallback(() => loadAllJobs(storageCache), [storageCache]),
-    null,
-  )
+  return useLoadAsync(useCallback(() => loadAllJobs(storageCache), [storageCache]))
 }
 
 export default useLoadAllJobs

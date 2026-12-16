@@ -43,7 +43,7 @@ const Modal = (props: ModalProps): ReactElement => {
     confirmationButtonText,
     showCancelButton = true,
     confirmationAction,
-    cancelButtonText = getLabels().general.back,
+    cancelButtonText,
     children,
     onClose,
     confirmationDisabled = false,
@@ -67,7 +67,7 @@ const Modal = (props: ModalProps): ReactElement => {
         {showCancelButton && (
           <Button
             fitToContentWidth={buttonLayout === 'horizontal'}
-            label={cancelButtonText}
+            label={cancelButtonText ?? getLabels().general.back}
             onPress={onClose}
             buttonTheme={BUTTONS_THEME.outlined}
           />

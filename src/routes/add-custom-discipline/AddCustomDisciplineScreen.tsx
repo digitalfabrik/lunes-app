@@ -1,5 +1,5 @@
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { useEffect, useState, ReactElement } from 'react'
+import React, { useState, ReactElement } from 'react'
 import styled, { useTheme } from 'styled-components/native'
 
 import { QRCodeIcon } from '../../../assets/images'
@@ -53,9 +53,10 @@ const AddCustomDiscipline = ({ navigation }: AddCustomDisciplineScreenProps): Re
 
   const [loading, setLoading] = useState<boolean>(false)
 
-  useEffect(() => {
+  const updateCode = (newCode: string): void => {
+    setCode(newCode)
     setErrorMessage('')
-  }, [code])
+  }
 
   const submit = (): void => {
     if (customDisciplines.includes(code)) {
@@ -77,7 +78,7 @@ const AddCustomDiscipline = ({ navigation }: AddCustomDisciplineScreenProps): Re
   }
 
   if (showQRCodeOverlay) {
-    return <QRCodeReaderOverlay setVisible={setShowQRCodeOverlay} setCode={setCode} />
+    return <QRCodeReaderOverlay setVisible={setShowQRCodeOverlay} setCode={updateCode} />
   }
 
   return (
@@ -91,7 +92,7 @@ const AddCustomDiscipline = ({ navigation }: AddCustomDisciplineScreenProps): Re
               errorMessage={errorMessage}
               placeholder={getLabels().addCustomDiscipline.placeholder}
               value={code}
-              onChangeText={setCode}
+              onChangeText={updateCode}
               rightContainer={
                 <PressableOpacity onPress={() => setShowQRCodeOverlay(true)}>
                   <QRCodeIcon

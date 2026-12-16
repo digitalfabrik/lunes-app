@@ -38,9 +38,8 @@ const useRedeemContentArea = (
         reportError(error)
         setErrorMessage(errorLabels.technical)
       }
-    } finally {
-      setIsRedeeming(false)
     }
+    setIsRedeeming(false)
   }
 
   return { redeem, errorMessage, isRedeeming }

@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { AppState, AppStateStatus } from 'react-native'
 
 const MILLISECONDS_PER_SECOND = 1000
 
 const useTrackForegroundDuration = (onUnmount: (durationSeconds: number) => void): void => {
-  const onUnmountRef = useRef(onUnmount)
-  onUnmountRef.current = onUnmount
+  const reportDuration = useEffectEvent(onUnmount)
 
   const accumulatedMs = useRef(0)
   // Only count time while the app is in foreground
@@ -32,7 +31,7 @@ const useTrackForegroundDuration = (onUnmount: (durationSeconds: number) => void
       if (foregroundStart.current !== null) {
         accumulatedMs.current += Date.now() - foregroundStart.current
       }
-      onUnmountRef.current(Math.round(accumulatedMs.current / MILLISECONDS_PER_SECOND))
+      reportDuration(Math.round(accumulatedMs.current / MILLISECONDS_PER_SECOND))
     }
   }, [])
 }

@@ -41,6 +41,26 @@ describe('useTrackExerciseRepetition', () => {
     expect(trackEvent).toHaveBeenCalledTimes(1)
   })
 
+  it('should not track again when rerendered with an equal exercise key', () => {
+    const { rerender } = renderHook(({ key }: { key: StandardExerciseKeyPayload }) => useTrackExerciseRepetition(key), {
+      initialProps: { key: exerciseKey },
+    })
+
+    rerender({ key: { ...exerciseKey } })
+
+    expect(trackEvent).toHaveBeenCalledTimes(1)
+  })
+
+  it('should track again when the exercise key changes', () => {
+    const { rerender } = renderHook(({ key }: { key: StandardExerciseKeyPayload }) => useTrackExerciseRepetition(key), {
+      initialProps: { key: exerciseKey },
+    })
+
+    rerender({ key: { ...exerciseKey, unit_id: 43 } })
+
+    expect(trackEvent).toHaveBeenCalledTimes(2)
+  })
+
   it('should not track an event without an exercise key', () => {
     renderHook(() => useTrackExerciseRepetition(null))
 

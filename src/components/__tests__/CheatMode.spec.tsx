@@ -23,7 +23,7 @@ describe('CheatMode', () => {
   })
 
   it('should not show cheat buttons in normal mode', async () => {
-    mocked<typeof useLoadAsync<boolean, never>>(useLoadAsync).mockImplementation(() => ({
+    mocked<typeof useLoadAsync<boolean>>(useLoadAsync).mockImplementation(() => ({
       data: false,
       error: null,
       loading: false,

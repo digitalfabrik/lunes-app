@@ -1,4 +1,4 @@
-import React, { ReactElement, useEffect, useMemo, useState } from 'react'
+import React, { ReactElement, useMemo, useState } from 'react'
 import { Modal as RNModal, Platform, Pressable } from 'react-native'
 import { createSound } from 'react-native-nitro-sound'
 import { PERMISSIONS } from 'react-native-permissions'
@@ -80,7 +80,6 @@ type AudioRecordOverlayProps = {
   onClose: () => void
   onAudioRecorded: (recordingPath: string) => void
   setShowAudioRecordOverlay: (showAudioRecordOverlay: boolean) => void
-  recordingPath: string | null
 }
 
 const factor = 1000
@@ -106,7 +105,6 @@ const AudioRecordOverlay = ({
   onClose,
   setShowAudioRecordOverlay,
   onAudioRecorded,
-  recordingPath,
 }: AudioRecordOverlayProps): ReactElement => {
   const [meteringResults, setMeteringResults] = useState<number[]>([])
   const [recordingTime, setRecordingTime] = useState<number>(0)
@@ -118,12 +116,6 @@ const AudioRecordOverlay = ({
   const { description } = getLabels().general.audio.noAuthorization
   const theme = useTheme()
   const stringifiedRecordingTime = audioRecorderPlayer.mmss(Math.floor(recordingTime / factor))
-
-  useEffect(() => {
-    if (!recordingPath) {
-      setMeteringResults([])
-    }
-  }, [recordingPath])
 
   const cleanedMetering = useMemo(() => cleanUpMeteringResults(meteringResults), [meteringResults])
 
@@ -149,9 +141,8 @@ const AudioRecordOverlay = ({
       }
     } catch (e) {
       reportError(e)
-    } finally {
-      setIsPressed(false)
     }
+    setIsPressed(false)
   }
 
   const onStartRecording = async (): Promise<void> => {

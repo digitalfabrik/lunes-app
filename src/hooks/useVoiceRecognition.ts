@@ -11,16 +11,23 @@ type VoiceRecognition = {
   isRecording: boolean
 }
 
+// TODO: inline into the hook once the React Compiler supports try/finally
+const recordWhileTrackingState = async (
+  params: SpeechToTextParams,
+  setIsRecording: (isRecording: boolean) => void,
+): Promise<string[]> => {
+  setIsRecording(true)
+  try {
+    return await record(params)
+  } finally {
+    setIsRecording(false)
+  }
+}
+
 const useVoiceRecognition = (): VoiceRecognition => {
   const [isRecording, setIsRecording] = useState<boolean>(false)
-  const startRecording = async (params: SpeechToTextParams): Promise<string[]> => {
-    setIsRecording(true)
-    try {
-      return await record(params)
-    } finally {
-      setIsRecording(false)
-    }
-  }
+  const startRecording = (params: SpeechToTextParams): Promise<string[]> =>
+    recordWhileTrackingState(params, setIsRecording)
 
   const stopRecording = async (): Promise<void> => {
     await new Promise<void>(resolve => {

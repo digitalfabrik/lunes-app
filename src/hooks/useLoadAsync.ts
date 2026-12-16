@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export const loadAsync = async <T, P>(
-  request: (params: P) => Promise<T>,
-  params: P,
+export const loadAsync = async <T>(
+  request: () => Promise<T>,
   setData: (data: T | null) => void,
   setError: (error: Error | null) => void,
   setLoading: (loading: boolean) => void,
@@ -10,7 +9,7 @@ export const loadAsync = async <T, P>(
   setLoading(true)
 
   try {
-    const response = await request(params)
+    const response = await request()
     setData(response)
     setError(null)
   } catch (e: unknown) {
@@ -28,16 +27,15 @@ export type Return<T> = {
   refresh: () => void
 }
 
-export const useLoadAsync = <T, P>(request: (params: P) => Promise<T>, params: P): Return<T> => {
+// Loads again whenever `request` is a new function, so pass a module-level function or one from useCallback
+export const useLoadAsync = <T>(request: () => Promise<T>): Return<T> => {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<Error | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
 
   const load = useCallback(() => {
-    loadAsync<T, P>(request, params, setData, setError, setLoading).catch(e => setError(e))
-    /* For small objects JSON.stringify is good enough. But does not work with ESLint rule */
-    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
-  }, [request, JSON.stringify(params)])
+    loadAsync<T>(request, setData, setError, setLoading).catch(e => setError(e))
+  }, [request])
 
   useEffect(() => {
     load()
