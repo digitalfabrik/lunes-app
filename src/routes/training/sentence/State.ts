@@ -92,7 +92,6 @@ export const stateReducer = (state: State, action: Action): State => {
     }
     case 'nextSentence': {
       const { nextIndex, completed } = getNextExerciseIndex(state.currentSentenceIndex, state.sentences.length)
-      const hasNextSentence = !completed
       const sentence = getAtIndex(state.sentences, nextIndex)
       const correctAnswersCount = action.wasAnswerCorrect ? state.correctAnswersCount + 1 : state.correctAnswersCount
       return {
@@ -102,7 +101,7 @@ export const stateReducer = (state: State, action: Action): State => {
         randomizedWordIndexes: shuffleIndexes(sentence.words),
         attemptsForCurrentSentence: 0,
         correctAnswersCount,
-        allSentencesFinished: !hasNextSentence,
+        allSentencesFinished: completed,
       }
     }
     case 'skip': {
