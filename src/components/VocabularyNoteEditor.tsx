@@ -61,7 +61,6 @@ const VocabularyNoteEditor = ({ wordId, existingText, onClose }: VocabularyNoteE
           characterLimit={MAX_NOTE_CHARACTERS}
           hint={languageHint}
           errorMessage={isValidationEnabled && isNoteBlank ? emptyError : ''}
-          clearable
         />
       </TextInputContainer>
     </Modal>
